@@ -1,0 +1,17 @@
+compliance / Org@Comp
+  legal / Org@Lega
+  actuarial / Org@Actu
+  finance / Org@Fina
+  hr / Org@HR
+  it / Org@IT
+  operations / Org@Oper
+  distribution / Org@Dist
+  riskmanagement / Org@Risk
+  investment / Org@Inve
+  underwriting / Org@Unde
+  customerservice / Org@Cust
+  marketing / Org@Mark
+  audit / Org@Audi
+  productdevelopment / Org@Prod
+
+  Admin/Hsbc@123

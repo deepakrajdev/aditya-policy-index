@@ -1,0 +1,224 @@
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PolicyWatch — Setup Instructions (New Machine)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+══════════════════════════════════════════
+  STEP 1 — Install Python 3.11 or higher
+══════════════════════════════════════════
+
+Download from: https://www.python.org/downloads/
+During install: CHECK the box "Add Python to PATH"
+
+Verify in terminal:
+    python --version
+Should show Python 3.11.x or higher.
+
+
+══════════════════════════════════════════
+  STEP 2 — Install Python packages
+══════════════════════════════════════════
+
+Open Command Prompt and run:
+
+    pip install beautifulsoup4 pdfminer.six
+
+That's it. Only 2 packages needed.
+Everything else (sqlite3, http.server, urllib, etc.) is
+built into Python — no extra install required.
+
+
+══════════════════════════════════════════
+  STEP 3 — Install Ollama (the AI engine)
+══════════════════════════════════════════
+
+Download from: https://ollama.com/download
+Install it (Windows installer, straightforward).
+
+Then pull the model — run in terminal:
+    ollama pull gpt-oss:120b-cloud
+
+This downloads the AI model (~70GB).
+Only needed once. Takes 20-40 min depending on internet.
+
+To verify Ollama works:
+    ollama run gpt-oss:120b-cloud
+Type anything, press Enter, you should get a response.
+Press Ctrl+D or type /bye to exit.
+
+
+══════════════════════════════════════════
+  STEP 4 — Copy the project folder
+══════════════════════════════════════════
+
+Copy the entire PolicyWatch folder to the new machine.
+It should contain:
+
+    PolicyWatch/
+    ├── server.py
+    ├── scraper.py
+    ├── download_all_pdfs.py
+    ├── inspect_irdai.py
+    ├── index.html
+    └── logo.png
+
+DO NOT copy policywatch.db or pdfs/ folder
+(they will be created fresh — see Step 6).
+
+
+══════════════════════════════════════════
+  STEP 5 — Allow port 8000 through firewall
+  (only needed if others will access over WiFi)
+══════════════════════════════════════════
+
+Run in Command Prompt as Administrator:
+
+    netsh advfirewall firewall add rule name="PolicyWatch" dir=in action=allow protocol=TCP localport=8000
+
+Or: Windows Settings → Firewall → Allow an app →
+    Add port 8000 manually.
+
+
+══════════════════════════════════════════
+  STEP 6 — First-time data setup
+══════════════════════════════════════════
+
+Open TWO terminal windows:
+
+  Terminal 1 — Start Ollama:
+      ollama run gpt-oss:120b-cloud
+
+  Terminal 2 — Go to PolicyWatch folder:
+      cd "C:\path\to\PolicyWatch"
+
+  Then run the scraper to collect all documents:
+      python scraper.py --since=2020
+
+  This takes 15-25 minutes (scrapes IRDAI, SEBI, DFS).
+  You will see logs showing docs being collected.
+
+  Optional — download all PDFs locally:
+      python download_all_pdfs.py
+
+  This downloads every PDF to the /pdfs/ folder.
+  Needed for fully offline chat. Takes 30-60 min.
+
+
+══════════════════════════════════════════
+  STEP 7 — Start the server
+══════════════════════════════════════════
+
+In Terminal 2 (PolicyWatch folder):
+    python server.py
+
+You will see:
+    ====================================================
+      PolicyWatch  →  http://localhost:8000
+      Network access   →  http://192.168.x.x:8000
+      Login: Admin / Hsbc@123
+    ====================================================
+
+Open browser → http://localhost:8000
+Login with:
+    Username: Admin
+    Password: Hsbc@123
+
+
+══════════════════════════════════════════
+  DAILY USE (after first-time setup)
+══════════════════════════════════════════
+
+Every day:
+  1. Open terminal → run: ollama run gpt-oss:120b-cloud
+  2. Open terminal → cd PolicyWatch → run: python server.py
+  3. Open browser → http://localhost:8000
+
+To share with colleagues on same WiFi:
+  Give them the "Network access" URL shown in the terminal.
+  e.g. http://192.168.1.45:8000
+
+
+══════════════════════════════════════════
+  KEEPING DOCUMENTS UP TO DATE
+══════════════════════════════════════════
+
+Option A — From the dashboard:
+  Click "↻ Sync Now"     → checks last 60 days (fast, ~2 min)
+  Click "⟳ Full Resync"  → checks from 2020 (slow, ~20 min)
+
+Option B — From terminal:
+  python scraper.py              (same as Sync Now)
+  python scraper.py --since=2020 (same as Full Resync)
+
+Recommended: Run Sync Now once a day.
+             Run Full Resync once a month.
+
+
+══════════════════════════════════════════
+  TROUBLESHOOTING
+══════════════════════════════════════════
+
+"Ollama not reachable" in chat
+→ Ollama is not running. Open a terminal and run:
+  ollama run gpt-oss:120b-cloud
+
+"Cannot reach server" in browser
+→ server.py is not running. Run: python server.py
+
+Scraper stops with error
+→ Government website may be temporarily down.
+  Wait 10 minutes and try again.
+
+Others on WiFi can't access the URL
+→ Check Windows Firewall (Step 5 above).
+→ Make sure they use the IP shown in terminal, not localhost.
+
+Browser shows blank / loading forever
+→ Hard refresh: Ctrl+Shift+R
+→ Check server.py terminal for errors.
+
+Want to start fresh (delete all data)
+→ Stop server.py
+→ Delete policywatch.db
+→ Delete pdfs/ folder
+→ Run: python scraper.py --since=2020
+
+
+══════════════════════════════════════════
+  PYTHON PACKAGES REFERENCE
+══════════════════════════════════════════
+
+Package          Version     Purpose
+──────────────────────────────────────────
+beautifulsoup4   ≥4.12       HTML parsing for web scraping
+pdfminer.six     ≥20221105   PDF text extraction
+
+Install command:
+    pip install beautifulsoup4 pdfminer.six
+
+All other imports (sqlite3, http.server, urllib,
+hashlib, secrets, threading, etc.) are built into
+Python — no installation needed.
+
+
+══════════════════════════════════════════
+  SYSTEM REQUIREMENTS
+══════════════════════════════════════════
+
+Minimum:
+  OS:       Windows 10/11 (64-bit)
+  Python:   3.11 or higher
+  RAM:      16 GB  (Ollama needs ~12 GB for the model)
+  Storage:  100 GB free  (70 GB model + PDFs + DB)
+  Network:  Required for scraping; not needed after PDFs downloaded
+
+Recommended:
+  RAM:      32 GB
+  Storage:  200 GB SSD
+  CPU:      8+ cores (speeds up Ollama responses)
+  GPU:      NVIDIA with 8GB+ VRAM (dramatically speeds up Ollama)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PolicyWatch — Internal Use Only
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Policy Insights</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --w:#fff;--off:#f9f8f7;--off2:#f2f1ef;
+  --b:#e8e6e1;--b2:#ccc9c0;
+  --t:#1a1916;--t2:#4a4845;--t3:#8a8784;
+  --accent:#1a3a6b;--acl:#eef2f9;--blue:#2563eb;--bluem:#1d4ed8;
+  --green:#166534;--gbg:#f0fdf4;--gbd:#bbf7d0;
+  --amber:#92400e;--abg:#fffbeb;--abd:#fde68a;
+  --red:#991b1b;--rbg:#fef2f2;--rbd:#fecaca;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shm:0 8px 32px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --w:#000000;--off:#0a0a0a;--off2:#111111;
+  --b:#1c1c1c;--b2:#2a2a2a;
+  --t:#f5f5f5;--t2:#a8a8a8;--t3:#555555;
+  --accent:#0095f6;--acl:#0a1929;--blue:#0095f6;--bluem:#1877f2;
+  --green:#23d160;--gbg:#0a1f0a;--gbd:#1a3a1a;
+  --amber:#f4b400;--abg:#1a1400;--abd:#332800;
+  --red:#ed4956;--rbg:#1a0a0d;--rbd:#330a10;
+  --sh:0 1px 4px rgba(0,0,0,.6);
+  --shm:0 8px 24px rgba(0,0,0,.8);
+}
+[data-theme="dark"] input,
+[data-theme="dark"] textarea{background:var(--off2)!important;color:var(--t)!important;border-color:var(--b2)!important}
+[data-theme="dark"] .mo{background:rgba(0,0,0,.85)}
+[data-theme="dark"] .modal{background:#111111;border:1px solid var(--b2)}
+[data-theme="dark"] .mh{background:#111111;border-color:var(--b2)}
+[data-theme="dark"] .ma{background:#111111;border-color:var(--b2)}
+[data-theme="dark"] .bub{background:#111111;border:1px solid var(--b2)}
+[data-theme="dark"] .msg.u .bub{background:#0095f617;border-color:#0095f630;color:var(--t)}
+[data-theme="dark"] .drop-zone{background:#0a0a0a;border-color:var(--b2)}
+[data-theme="dark"] .dr{border-color:var(--b2)}
+[data-theme="dark"] .dr:hover{background:var(--off2)}
+[data-theme="dark"] .ai-table th{background:#111111;color:var(--t);border-color:var(--b2)}
+[data-theme="dark"] .ai-table td{border-color:var(--b2);color:var(--t2)}
+[data-theme="dark"] .ai-table tr:hover td{background:#111111}
+[data-theme="dark"] .sc{background:#0a0a0a;border-color:var(--b2)}
+[data-theme="dark"] .sci-total{background:#0a1929;color:#0095f6}
+[data-theme="dark"] .sci-irdai{background:#111111;color:#a8a8a8}
+[data-theme="dark"] .sci-sebi{background:#1a0a0d;color:#ed4956}
+[data-theme="dark"] .sci-dfs{background:#0a1f0a;color:#23d160}
+[data-theme="dark"] .sum-box{background:#0a0a0a;border-color:var(--b2)}
+[data-theme="dark"] .chat-msgs{background:#000000}
+[data-theme="dark"] .topbar{background:#000000;border-color:var(--b2)}
+[data-theme="dark"] .sb{background:#0d0d12;border-color:var(--b2)}
+[data-theme="dark"] .chat-header{background:#000000;border-color:var(--b2)}
+[data-theme="dark"] .chat-input-row{background:#000000;border-color:var(--b2)}
+[data-theme="dark"] .filter-bar{background:#000000;border-color:var(--b2)}
+[data-theme="dark"] .doc-list .dr{background:#000000}
+[data-theme="dark"] #dc-msgs{background:#000000!important}
+[data-theme="dark"] .resize-handle::after{background:var(--b2)}
+[data-theme="dark"] .ldot{background:#23d160}
+*{transition:background-color .2s,border-color .2s,color .15s}
+body{font-family:'Inter',sans-serif;background:var(--off);color:var(--t);font-size:14px;line-height:1.5;height:100vh;overflow:hidden}
+.layout{display:flex;height:100vh}
+
+/* SIDEBAR */
+.sb{width:218px;background:#eef2f9;border-right:1px solid var(--b2);display:flex;flex-direction:column;flex-shrink:0}
+.brand{padding:14px 16px 12px;border-bottom:1px solid var(--b);display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.brand-logo{height:80px;width:auto;max-width:180px;object-fit:contain;margin-bottom:4px}
+.brand-date{font-size:11px;color:var(--t3);font-weight:400;margin-top:4px;letter-spacing:.1px}
+.nav{flex:1;padding:8px 6px;overflow-y:auto}
+.ng{margin-bottom:14px}
+.ng-lbl{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--t2);padding:0 10px;margin-bottom:5px;font-weight:700}
+.nl{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;cursor:pointer;color:var(--t2);font-size:13px;font-weight:500;transition:all .12s;margin-bottom:2px;user-select:none;border:none;background:none;width:100%;font-family:'Inter',sans-serif}
+.nl:hover{background:var(--off);color:var(--t)}
+.nl.active{background:var(--acl);color:var(--accent);font-weight:500}
+.nl svg{width:13px;height:13px;flex-shrink:0;opacity:.6}.nl.active svg{opacity:1}
+.nb{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:1px 4px;border-radius:3px;font-family:'JetBrains Mono',monospace}
+.sb-foot{padding:8px 16px;border-top:1px solid var(--b);font-size:11px;color:var(--t3);display:flex;align-items:center;gap:5px}
+
+/* SYNC STATUS PANEL - improved */
+.sb-sync-panel{border-top:1px solid var(--b);padding:12px 14px;background:var(--off);flex-shrink:0;animation:slideDown .25s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.sb-sync-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sb-sync-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0;animation:syncpulse 1s ease-in-out infinite}
+@keyframes syncpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+#sb-sync-title{font-size:12px;font-weight:600;color:var(--t)}
+.sb-sync-bar{height:3px;background:var(--b);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.sb-sync-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--accent));border-radius:99px;transition:width .4s ease}
+.sb-sync-log{max-height:100px;overflow-y:auto;font-size:10.5px;font-family:'JetBrains Mono',monospace;line-height:1.7}
+.sb-sync-log .ll{color:var(--t3);display:flex;align-items:baseline;gap:5px}
+.sb-sync-log .ll.ok{color:var(--green)}
+.sb-sync-log .ll.err{color:var(--red)}
+.sb-sync-log .ll::before{content:'>';flex-shrink:0}
+.sb-sync-log .ll.ok::before{content:'+'}
+.sb-sync-log .ll.err::before{content:'!'}
+.sb-sync-summary{font-size:11.5px;font-weight:600;color:var(--t);margin-top:8px;padding-top:8px;border-top:1px solid var(--b);display:none}
+[data-theme="dark"] .sb-sync-panel{background:var(--off2)}
+
+/* LANDING PAGE */
+.landing{position:absolute;inset:0;background:var(--off);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;z-index:10;padding:40px;animation:fadeIn .3s ease}
+.landing.hidden{animation:fadeOut .25s ease forwards}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-8px)}}
+.landing-title{text-align:center}
+.landing-title h2{font-family:'Playfair Display',serif;font-size:28px;color:var(--t);margin-bottom:6px}
+.landing-title p{font-size:13px;color:var(--t3)}
+.landing-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:680px}
+.lcard{background:var(--w);border:1.5px solid var(--b);border-radius:16px;padding:28px 24px;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.lcard:hover{border-color:var(--blue);box-shadow:0 4px 20px rgba(37,99,235,.12);transform:translateY(-2px)}
+.lcard-logo{height:40px;object-fit:contain;object-position:left}
+.lcard-logo-placeholder{width:48px;height:40px;border-radius:8px;background:var(--off2);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--t2);letter-spacing:.5px}
+.lcard-name{font-size:16px;font-weight:700;color:var(--t)}
+.lcard-desc{font-size:12px;color:var(--t3);line-height:1.5}
+.lcard-count{position:absolute;top:16px;right:16px;background:var(--acl);color:var(--accent);font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;font-family:'JetBrains Mono',monospace}
+.lcard-total{border-color:var(--accent);background:linear-gradient(135deg,var(--w) 60%,var(--acl))}
+.lcard-total:hover{border-color:var(--accent);box-shadow:0 4px 20px rgba(26,58,107,.15)}
+[data-theme="dark"] .lcard{background:var(--off2)}
+[data-theme="dark"] .lcard-total{background:var(--off2)}
+.landing-section-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--t3);margin-bottom:10px;width:100%;max-width:860px;text-align:left}
+.landing-dept-grid{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.ldept-card{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--b);background:var(--w);cursor:pointer;transition:all .15s}
+.ldept-card:hover{border-color:var(--blue);transform:translateY(-1px);box-shadow:0 3px 10px rgba(37,99,235,.1)}
+.ldept-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ldept-name{font-size:12.5px;font-weight:600;color:var(--t);white-space:nowrap}
+.ldept-count{font-size:10.5px;font-family:'JetBrains Mono',monospace;color:var(--t3);margin-left:4px}
+[data-theme="dark"] .ldept-card{background:var(--off2)}
+.ldot{width:5px;height:5px;border-radius:50%;background:#22c55e;animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:var(--w);border-bottom:1px solid var(--b);flex-shrink:0}
+
+.topbar-r{display:flex;gap:7px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .12s;white-space:nowrap}
+.btn-o{background:var(--w);border-color:var(--b);color:var(--t2)}.btn-o:hover{border-color:var(--b2);color:var(--t)}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{background:#152e56}
+
+/* STATS - compact, centred */
+.stats-row{display:none}/* hidden - stats moved to topbar */
+.stats-inline{display:flex;gap:8px;align-items:center;flex:1;justify-content:center}
+.sc{background:var(--w);border:1px solid var(--b);border-radius:12px;padding:12px 20px;display:flex;align-items:center;gap:14px;min-width:0;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.sc:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(37,99,235,.10)}
+.sc-icon{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--off);border:1px solid var(--b);overflow:hidden}
+.sci-total{background:var(--off)}.sci-irdai{background:var(--off)}.sci-sebi{background:var(--off)}.sci-dfs{background:var(--off)}
+.sc-body{}
+.sl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px;font-weight:500}
+.sv-row{display:flex;align-items:baseline;gap:5px}
+.sv{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:600;line-height:1;color:var(--t)}
+.sm{font-size:10.5px;color:var(--t3);margin-top:1px}
+.tag{font-size:9.5px;padding:1px 5px;border-radius:3px;font-weight:500}
+.tag-new{background:var(--gbg);color:var(--green);border:1px solid var(--gbd)}
+.tag-hi{background:var(--rbg);color:var(--red);border:1px solid var(--rbd)}
+
+/* BODY */
+.body-grid{display:grid;grid-template-columns:1fr 5px 420px;flex:1;overflow:hidden;position:relative}
+
+/* RESIZE HANDLE */
+.resize-handle{
+  width:5px;background:transparent;cursor:col-resize;position:relative;z-index:10;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background .15s;
+}
+.resize-handle:hover,.resize-handle.dragging{background:var(--blue)}
+.resize-handle::after{
+  content:'';display:block;width:3px;height:32px;border-radius:2px;
+  background:var(--b);transition:background .15s;
+}
+.resize-handle:hover::after,.resize-handle.dragging::after{background:var(--blue)}
+
+/* DOCS PANEL */
+.docs-panel{display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--b)}
+
+/* FILTER BAR */
+.filter-bar{padding:12px 16px;background:var(--w);border-bottom:1px solid var(--b);flex-shrink:0}
+
+/* Big search */
+.search-wrap{display:flex;align-items:center;gap:10px;background:var(--off);border:1.5px solid var(--b);border-radius:10px;padding:11px 16px;margin-bottom:10px;transition:border-color .15s,box-shadow .15s,background .15s}
+.search-wrap:focus-within{border-color:var(--blue);background:var(--w);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.search-wrap svg{flex-shrink:0;color:var(--t3);width:16px;height:16px}
+.search-wrap input{flex:1;background:none;border:none;outline:none;font-family:'Inter',sans-serif;font-size:14px;color:var(--t)}
+.search-wrap input::placeholder{color:var(--t3)}
+.search-count{font-size:11px;color:var(--t3);font-family:'JetBrains Mono',monospace;white-space:nowrap;background:var(--off2);padding:2px 7px;border-radius:4px;border:1px solid var(--b)}
+
+/* Filter dropdowns row */
+.filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fd-wrap{position:relative}
+.fd-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;color:var(--t2);background:var(--w);border:1px solid var(--b);font-family:'Inter',sans-serif;transition:all .12s;white-space:nowrap}
+.fd-btn:hover{border-color:var(--b2);color:var(--t)}
+.fd-btn.has-val{background:var(--acl);border-color:#93c5fd;color:var(--accent)}
+.fd-btn svg{width:10px;height:10px;transition:transform .15s}
+.fd-btn.open svg{transform:rotate(180deg)}
+.fd-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;background:var(--w);border:1px solid var(--b);border-radius:9px;box-shadow:var(--shm);z-index:100;min-width:160px;overflow:hidden;animation:ddIn .12s ease}
+@keyframes ddIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.fd-menu.open{display:block}
+.fd-item{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12.5px;color:var(--t2);cursor:pointer;transition:background .1s;border:none;background:none;width:100%;font-family:'Inter',sans-serif;text-align:left}
+.fd-item:hover{background:var(--off);color:var(--t)}
+.fd-item.active{background:var(--acl);color:var(--accent);font-weight:500}
+.fd-item .fi-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.fd-divider{height:1px;background:var(--b);margin:3px 0}
+/* Active filter badge */
+.filter-active-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.fat{display:inline-flex;align-items:center;gap:4px;background:var(--acl);border:1px solid #93c5fd;border-radius:5px;padding:2px 8px;font-size:11px;color:var(--accent);font-weight:500}
+.fat button{background:none;border:none;cursor:pointer;color:var(--t3);font-size:13px;line-height:1;padding:0;margin-left:1px}.fat button:hover{color:var(--red)}
+
+/* DOC LIST */
+.doc-list{flex:1;overflow-y:auto}
+.dr{display:flex;align-items:flex-start;gap:11px;padding:11px 16px;border-bottom:1px solid var(--b);cursor:grab;transition:background .1s;position:relative;user-select:none}
+.dr:last-child{border-bottom:none}
+.dr:hover{background:var(--off)}
+.dr.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);border-radius:0 2px 2px 0}
+.dr.unread{background:linear-gradient(90deg,rgba(37,99,235,.08),transparent 36%)}
+.dr.dragging{opacity:.45;cursor:grabbing}
+.chip{display:inline-flex;align-items:center;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.ci{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+.cs{background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa}
+.cd{background:#f0fdf4;color:#065f46;border:1px solid #a7f3d0}
+.cx{background:#f5f3ff;color:#5b21b6;border:1px solid #ddd6fe}
+.doc-body{flex:1;min-width:0}
+.doc-title{font-size:12.5px;font-weight:500;color:var(--t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.doc-unread-dot{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.18);flex-shrink:0}
+.doc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.doc-cat{font-size:11px;color:var(--t3)}
+.doc-sep{color:var(--b2);font-size:10px}
+.doc-date{font-size:11px;color:var(--t3);font-family:'JetBrains Mono',monospace}
+.doc-reason{font-size:10.5px;color:var(--t3);font-style:italic;margin-top:2px}
+.imp{flex-shrink:0;font-size:9.5px;font-weight:600;padding:2px 6px;border-radius:4px;margin-top:2px}
+.ih{background:var(--rbg);color:var(--red);border:1px solid var(--rbd)}
+.im{background:var(--abg);color:var(--amber);border:1px solid var(--abd)}
+.il{background:var(--off2);color:var(--t3);border:1px solid var(--b)}
+.drag-hint{font-size:9.5px;color:var(--t3);margin-top:3px;opacity:0;transition:opacity .15s;display:flex;align-items:center;gap:3px}
+.dr:hover .drag-hint{opacity:1}
+
+/* CHAT PANEL */
+.chat-panel{display:flex;flex-direction:column;background:var(--w);overflow:hidden}
+.chat-header{padding:12px 16px;border-bottom:1px solid var(--b);flex-shrink:0}
+.chat-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.chat-title{font-size:13px;font-weight:600;color:var(--t)}
+.chat-model{font-size:9.5px;background:var(--acl);color:var(--accent);padding:2px 7px;border-radius:4px;font-weight:600;letter-spacing:.5px}
+.chat-sub{font-size:11px;color:var(--t3)}
+
+/* Drop zone */
+.drop-zone{margin:8px 12px 0;border:1.5px dashed var(--b2);border-radius:8px;padding:8px 12px;background:var(--off);transition:all .18s;min-height:38px;pointer-events:all;position:relative}
+.drop-zone *{pointer-events:none}  /* children never steal dragover/drop */
+.drop-zone .dz-pill button{pointer-events:all}  /* except remove buttons */
+.drop-zone.active{border-color:var(--blue);background:var(--acl)}
+.drop-zone.over{border-color:var(--blue);background:#dbeafe;transform:scale(1.01);border-style:solid}
+.drop-zone.primed{border-color:#93c5fd;background:#eff6ff;border-style:dashed}
+.dz-empty{font-size:11.5px;color:var(--t3);display:flex;align-items:center;gap:6px}
+.dz-empty-icon{opacity:.35;font-size:16px}
+.dz-pills{display:flex;gap:5px;flex-wrap:wrap}
+.dz-pill{display:inline-flex;align-items:center;gap:4px;background:var(--w);border:1px solid #93c5fd;border-radius:5px;padding:3px 8px;font-size:11px;color:var(--accent);font-weight:500;max-width:200px}
+.dz-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dz-pill button{background:none;border:none;cursor:pointer;color:var(--t3);font-size:13px;line-height:1;padding:0;flex-shrink:0}.dz-pill button:hover{color:var(--red)}
+
+/* Messages */
+.chat-msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.msg{display:flex;gap:7px;align-items:flex-start;animation:mi .14s ease}
+@keyframes mi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.msg.u{flex-direction:row-reverse}
+.ava{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-top:2px}
+.msg.ai .ava{background:var(--acl);color:var(--accent)}
+.msg.u  .ava{background:var(--accent);color:#fff}
+.bub{max-width:85%;padding:8px 11px;border-radius:10px;font-size:12.5px;line-height:1.6;word-break:break-word}
+.msg.ai .bub{background:var(--off);color:var(--t);border:1px solid var(--b);border-radius:10px 10px 10px 3px}
+.msg.u  .bub{background:var(--accent);color:#fff;border-radius:10px 10px 3px 10px}
+.bub-ref{display:inline;background:var(--acl);border:1px solid #bfdbfe;border-radius:4px;padding:1px 6px;font-size:10.5px;color:var(--accent);margin:0 2px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.bub-ref:hover{background:#dbeafe;text-decoration:none}
+.ai-table{border-collapse:collapse;width:100%;font-size:12px;margin:4px 0}
+.ai-table th{background:var(--off2);font-weight:600;color:var(--t);padding:6px 10px;border:1px solid var(--b);text-align:left;white-space:nowrap;font-size:11.5px}
+.ai-table td{padding:6px 10px;border:1px solid var(--b);color:var(--t2);vertical-align:top;line-height:1.5}
+.ai-table tr:nth-child(even) td{background:var(--off)}
+.ai-table tr:hover td{background:var(--acl)}
+.ai-h3{margin:10px 0 4px;font-size:14px;font-weight:600;color:var(--t)}
+.ai-h4{margin:8px 0 3px;font-size:13px;font-weight:600;color:var(--t)}
+.ai-ul{margin:6px 0 6px 18px;padding:0;color:var(--t2)}
+.ai-ol{margin:6px 0 6px 18px;padding:0;color:var(--t2)}
+.ai-ul li,.ai-ol li{margin:3px 0;line-height:1.5}
+.ai-code{background:var(--off2);border:1px solid var(--b);padding:1px 5px;border-radius:3px;font-size:11.5px;font-family:'JetBrains Mono',monospace}
+.ai-link{color:var(--blue);text-decoration:underline;word-break:break-all}
+.typing-indicator{display:none;align-items:center;gap:4px;padding:5px 12px}
+.typing-indicator span{width:5px;height:5px;background:var(--t3);border-radius:50%;animation:td 1.2s infinite}
+.typing-indicator span:nth-child(2){animation-delay:.2s}
+.typing-indicator span:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.typing-text{font-size:11px;color:var(--t3)}
+
+/* Input */
+.chat-input-area{padding:8px 12px 10px;border-top:1px solid var(--b);flex-shrink:0}
+.chat-hints{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.hint{font-size:10.5px;padding:3px 8px;border-radius:5px;border:1px solid var(--b);color:var(--t2);cursor:pointer;background:var(--w);transition:all .12s;font-family:'Inter',sans-serif}
+.hint:hover{border-color:var(--accent);color:var(--accent);background:var(--acl)}
+.chat-row{display:flex;gap:7px;align-items:flex-end}
+.chat-input{flex:1;padding:9px 12px;border:1px solid var(--b);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;color:var(--t);outline:none;background:var(--w);resize:none;line-height:1.5;max-height:100px;transition:border-color .15s}
+.chat-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.07)}
+.chat-send{padding:9px 14px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;flex-shrink:0}
+.chat-send:hover{background:#152e56}.chat-send:disabled{opacity:.45;cursor:not-allowed}
+
+.ng-lbl-btn{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:none;cursor:pointer;padding:0 10px;margin-bottom:5px}
+.ng-lbl-btn:hover .ng-lbl{color:var(--t)}
+.ng-collapsible{overflow:hidden;max-height:600px;transition:max-height .25s ease,opacity .2s ease;opacity:1}
+.ng-collapsible.collapsed{max-height:0;opacity:0;pointer-events:none}
+.nl-dept{font-size:12.5px}
+.sb-dept-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;display:inline-block}
+.sb-dept-count{margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--t3);background:var(--off2);padding:1px 5px;border-radius:4px;min-width:18px;text-align:center}
+.nl-dept.active .sb-dept-count{background:var(--acl);color:var(--accent)}
+.dept-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.dept-chip{font-size:9.5px;padding:3px 8px;border-radius:99px;font-weight:500;cursor:pointer;border:1px solid transparent;white-space:nowrap;transition:all .12s;display:inline-flex;align-items:center;gap:2px;line-height:1.4}
+.dept-chip:hover{opacity:.8;transform:scale(.97)}
+.dc-compliance{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.dc-legal{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
+.dc-actuarial{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.dc-finance{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
+.dc-hr{background:#fdf4ff;color:#86198f;border-color:#f0abfc}
+.dc-it{background:#f0f9ff;color:#0369a1;border-color:#bae6fd}
+.dc-operations{background:#fefce8;color:#854d0e;border-color:#fde68a}
+.dc-distribution{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+.dc-risk{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+.dc-investment{background:#f0fdf4;color:#14532d;border-color:#bbf7d0}
+.dc-underwriting{background:#fefce8;color:#713f12;border-color:#fef08a}
+.dc-customer{background:#f0f9ff;color:#075985;border-color:#bae6fd}
+.dc-marketing{background:#fdf2f8;color:#9d174d;border-color:#fbcfe8}
+.dc-audit{background:#f8fafc;color:#475569;border-color:#cbd5e1}
+.dc-product{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.dept-impact-card{background:var(--off);border:1px solid var(--b);border-radius:8px;padding:10px 12px;margin-bottom:7px}
+.dept-impact-card:last-child{margin-bottom:0}
+.dept-impact-name{font-size:11px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.dept-impact-text{font-size:12px;color:var(--t2);line-height:1.6}
+[data-theme="dark"] .dept-impact-card{background:var(--off2);border-color:var(--b2)}
+
+/* ...............................................
+   WHAT'S NEW TAB
+   ............................................... */
+.wn-panel{display:none;flex:1;flex-direction:column;overflow:hidden;background:var(--off)}
+.wn-panel.active{display:flex}
+.wn-header{padding:20px 28px 16px;background:var(--w);border-bottom:1px solid var(--b);flex-shrink:0}
+.wn-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.wn-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--t)}
+.wn-dept-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:600}
+.wn-dept-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.wn-dept-chip{padding:4px 11px;border-radius:99px;border:1px solid var(--b);background:var(--w);font-size:11.5px;color:var(--t2);cursor:pointer;font-weight:600}
+.wn-dept-chip.active{border-color:var(--accent);background:var(--acl);color:var(--accent)}
+.wn-meta{font-size:11.5px;color:var(--t3);margin-top:2px}
+.wn-stats-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.wn-stat{background:var(--off);border:1px solid var(--b);border-radius:8px;padding:8px 14px;text-align:center;min-width:80px}
+.wn-stat-n{font-size:20px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--t);line-height:1}
+.wn-stat-l{font-size:9.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin-top:3px}
+.wn-stat-pending .wn-stat-n{color:var(--red)}
+.wn-stat-done .wn-stat-n{color:var(--green)}
+.wn-stat-flagged .wn-stat-n{color:var(--amber)}
+.wn-body{flex:1;overflow-y:auto;padding:20px 28px}
+.wn-section-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--t3);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.wn-section-lbl::after{content:'';flex:1;height:1px;background:var(--b)}
+.wn-doc{background:var(--w);border:1px solid var(--b);border-radius:10px;padding:14px 18px;margin-bottom:8px;transition:box-shadow .15s,opacity .2s;position:relative}
+.wn-doc.pending{border-left:3px solid var(--red)}
+.wn-doc.pending .wn-doc-title{font-weight:700;color:var(--t);font-size:13.5px}
+.wn-doc.flagged{border-left:3px solid var(--amber)}
+.wn-doc.flagged .wn-doc-title{font-weight:600}
+.wn-doc.reviewed{opacity:.45;border-left:3px solid var(--green)}
+.wn-doc.reviewed .wn-doc-title{font-weight:400;color:var(--t2);font-size:13px}
+.wn-doc:hover{box-shadow:0 2px 10px rgba(0,0,0,.06);opacity:1!important}
+.wn-doc-head{display:flex;align-items:flex-start;gap:10px}
+.wn-doc-body{flex:1;min-width:0}
+.wn-doc-title{font-size:13.5px;line-height:1.45;margin-bottom:4px}
+.wn-doc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--t3)}
+.wn-doc-subfuncs{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.wn-subfunc-chip{font-size:9.5px;padding:2px 7px;border-radius:5px;background:var(--off2);color:var(--t2);border:1px solid var(--b);font-weight:500}
+.wn-doc-actions{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--b);flex-wrap:wrap}
+.wn-review-info{font-size:11px;display:flex;align-items:center;gap:5px;color:var(--green);flex:1}
+.wn-review-info.flagged{color:var(--amber)}
+.wn-btn{padding:5px 12px;border-radius:6px;font-size:11.5px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;border:1.5px solid;transition:all .12s;white-space:nowrap}
+.wn-btn-review{background:var(--accent);color:#fff;border-color:var(--accent)}
+.wn-btn-review:hover{background:#152e56}
+.wn-btn-flag{background:var(--w);color:var(--amber);border-color:var(--abd)}
+.wn-btn-flag:hover{background:var(--abg)}
+.wn-btn-undo{background:var(--w);color:var(--t3);border-color:var(--b)}
+.wn-btn-undo:hover{color:var(--red);border-color:var(--rbd)}
+[data-theme="dark"] .wn-panel{background:#0a0a0a}
+[data-theme="dark"] .wn-header{background:#000}
+[data-theme="dark"] .wn-doc{background:var(--off2)}
+[data-theme="dark"] .wn-stat{background:var(--off2)}
+
+/* Review modal */
+.review-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:300;align-items:center;justify-content:center}
+.review-modal-overlay.open{display:flex}
+.review-modal{background:var(--w);border-radius:14px;padding:28px;width:440px;max-width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:mIn .18s ease}
+.review-modal h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:4px;color:var(--t)}
+.rm-sub{font-size:12px;color:var(--t3);margin-bottom:20px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rm-field{margin-bottom:14px}
+.rm-field label{display:block;font-size:11.5px;font-weight:600;color:var(--t2);margin-bottom:5px}
+.rm-field input,.rm-field textarea{width:100%;padding:9px 12px;border:1.5px solid var(--b);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;color:var(--t);background:var(--off);outline:none;transition:border-color .15s}
+.rm-field input:focus,.rm-field textarea:focus{border-color:var(--blue);background:#fff}
+.rm-field textarea{resize:vertical;min-height:70px}
+.rm-actions{display:flex;gap:8px;margin-top:20px}
+.rm-btn-primary{flex:1;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.rm-btn-primary:hover{background:#152e56}
+.rm-btn-cancel{padding:10px 16px;background:var(--w);color:var(--t2);border:1.5px solid var(--b);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer}
+[data-theme="dark"] .review-modal{background:#111}
+
+/* Admin dept grid */
+.admin-dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:24px}
+.adept-card{background:var(--w);border:1px solid var(--b);border-radius:10px;padding:14px 16px;cursor:pointer;transition:all .15s}
+.adept-card:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(37,99,235,.1)}
+.adept-name{font-size:13px;font-weight:700;color:var(--t);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.adept-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.adept-progress{height:4px;background:var(--b);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.adept-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--accent));transition:width .5s ease}
+.adept-nums{display:flex;gap:8px;font-size:10.5px;font-family:'JetBrains Mono',monospace}
+.adept-pend{color:var(--red)}.adept-done{color:var(--green)}.adept-flag{color:var(--amber)}
+[data-theme="dark"] .adept-card{background:var(--off2)}
+
+/* Admin users modal */
+.users-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.users-list{max-height:56vh;overflow-y:auto;border:1px solid var(--b);border-radius:8px;background:var(--off)}
+.urow{padding:10px 12px;border-bottom:1px solid var(--b);display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.urow:last-child{border-bottom:none}
+.urow-main{min-width:0}
+.urow-name{font-size:12.5px;font-weight:700;color:var(--t)}
+.urow-meta{font-size:10.5px;color:var(--t3);margin-top:3px;line-height:1.4}
+.urow-actions{display:flex;gap:6px;flex-shrink:0}
+.ubtn{padding:4px 8px;border-radius:6px;border:1px solid var(--b);background:var(--w);font-size:11px;color:var(--t2);cursor:pointer}
+.ubtn:hover{border-color:var(--blue);color:var(--blue)}
+.ubtn.del:hover{border-color:#fecaca;color:var(--red)}
+.uform{border:1px solid var(--b);border-radius:8px;background:var(--off);padding:12px}
+.uform h4{font-size:13px;margin-bottom:10px;color:var(--t)}
+.ufield{margin-bottom:9px}
+.ufield label{display:block;font-size:11px;color:var(--t3);margin-bottom:4px}
+.ufield input,.ufield select{width:100%;padding:8px 10px;border:1px solid var(--b);border-radius:7px;font-size:12px;background:var(--w);color:var(--t);font-family:'Inter',sans-serif}
+.udepts{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:180px;overflow-y:auto;border:1px solid var(--b);border-radius:7px;padding:8px;background:var(--w)}
+.udept-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2)}
+.uform-actions{display:flex;gap:7px;margin-top:8px}
+[data-theme="dark"] .users-list,[data-theme="dark"] .uform{background:var(--off2)}
+[data-theme="dark"] .ubtn,[data-theme="dark"] .ufield input,[data-theme="dark"] .ufield select,[data-theme="dark"] .udepts{background:#111}
+
+/* Tab switcher */
+.tab-switcher{display:flex;gap:2px;background:var(--off);border:1px solid var(--b);border-radius:8px;padding:3px}
+.tab-btn{padding:5px 14px;border-radius:6px;border:none;background:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;color:var(--t2);transition:all .12s;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.tab-btn.active{background:var(--w);color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:99px;min-width:16px;height:16px;padding:0 4px;font-family:'JetBrains Mono',monospace}
+
+/* WN status filter chips */
+.wn-filter-chip{padding:5px 13px;border-radius:99px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;border:1.5px solid var(--b);background:var(--w);color:var(--t2);transition:all .15s;display:flex;align-items:center;gap:5px}
+.wn-filter-chip:hover{border-color:var(--accent);color:var(--accent)}
+.wn-filter-chip.active-all{background:var(--accent);color:#fff;border-color:var(--accent)}
+.wn-filter-chip.active-pending{background:#fef2f2;color:var(--red);border-color:#fecaca}
+.wn-filter-chip.active-flagged{background:#fffbeb;color:#d97706;border-color:#fde68a}
+.wn-filter-chip.active-reviewed{background:#f0fdf4;color:var(--green);border-color:#bbf7d0}
+.wn-filter-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+[data-theme="dark"] .wn-filter-chip{background:var(--off2)}
+.imp-ai-high{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.imp-ai-med{background:#fffbeb;color:#d97706;border:1px solid #fde68a}
+.imp-ai-low{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.src-logo{width:22px;height:22px;object-fit:contain;flex-shrink:0;border-radius:3px}
+.stat-logo{width:34px;height:34px;object-fit:contain;display:block}
+.sc-icon{width:38px;height:38px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;letter-spacing:.3px;flex-shrink:0;font-family:'JetBrains Mono',monospace;overflow:hidden}
+
+/* BIGGER SEARCH BAR */
+.search-wrap{display:flex;align-items:center;gap:12px;background:var(--w);border:2px solid var(--blue);border-radius:12px;padding:13px 18px;margin-bottom:12px;transition:border-color .15s,box-shadow .15s;box-shadow:0 2px 8px rgba(37,99,235,.10)}
+.search-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.search-wrap svg{width:18px;height:18px;stroke:var(--blue);flex-shrink:0}
+.search-wrap input{flex:1;border:none;background:transparent;font-family:'Inter',sans-serif;font-size:14px;color:var(--t);outline:none}
+.search-wrap input::placeholder{color:var(--t3)}
+.search-count{font-size:11.5px;color:var(--t3);white-space:nowrap;font-family:'JetBrains Mono',monospace}
+
+/* BIGGER FILTER ROW */
+.filter-bar{padding:14px 18px;background:var(--w);border-bottom:1px solid var(--b);flex-shrink:0}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fd-btn{display:flex;align-items:center;gap:7px;padding:8px 14px;border:1.5px solid var(--b);border-radius:8px;background:var(--w);cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;font-weight:500;color:var(--t2);transition:all .12s;white-space:nowrap}
+.fd-btn:hover,.fd-btn.open{border-color:var(--blue);color:var(--blue);background:var(--acl)}
+.fd-btn svg{width:10px;height:10px;transition:transform .15s}
+.fd-btn.open svg{transform:rotate(180deg)}
+.loading{padding:30px;text-align:center;color:var(--t3);font-size:13px}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--b);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite;margin-right:6px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{padding:24px;text-align:center;color:var(--t3);font-size:12.5px}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:99px}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(26,25,22,.42);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center}
+.mo.open{display:flex}
+.modal{background:var(--w);border:1px solid var(--b);border-radius:12px;width:560px;max-width:92vw;max-height:86vh;display:flex;flex-direction:column;box-shadow:var(--shm);animation:mIn .16s ease}
+@keyframes mIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.mh{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--b)}
+.mh-l{flex:1}.ms{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:3px}
+.mt{font-family:'Playfair Display',serif;font-size:16px;line-height:1.35;color:var(--t)}
+.mclose{background:none;border:none;cursor:pointer;color:var(--t3);font-size:19px;padding:0;margin-left:10px}.mclose:hover{color:var(--t)}
+.mb{padding:14px 18px;overflow-y:auto;flex:1}
+.mlbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:6px;font-weight:500}
+.chips2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ichip{font-size:11px;padding:3px 9px;border-radius:5px;border:1px solid var(--b);background:var(--off);color:var(--t2)}
+.ichip strong{color:var(--t)}
+/* Impact reason pill in modal */
+.ireason{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:4px 10px;border-radius:6px;margin-bottom:12px}
+.ireason.High{background:var(--rbg);color:var(--red);border:1px solid var(--rbd)}
+.ireason.Medium{background:var(--abg);color:var(--amber);border:1px solid var(--abd)}
+.ireason.Low{background:var(--off2);color:var(--t3);border:1px solid var(--b)}
+.sum-box{font-size:12.5px;color:var(--t2);line-height:1.7;background:var(--off);border:1px solid var(--b);border-radius:7px;padding:12px;white-space:pre-wrap;word-break:break-word;min-height:60px}
+.sum-ph{font-style:italic;color:var(--t3)}
+.ma{display:flex;gap:6px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--b)}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="brand">
+   <span style="font-family:'Inter',sans-serif;font-size:16px;font-weight:700;color:var(--accent);letter-spacing:-.2px;">Policy Insights AI</span>
+    <div class="brand-date" id="sb-date">-</div>
+  </div>
+  <nav class="nav">
+    <div class="ng">
+      <div class="ng-lbl">Overview</div>
+      <button class="nl active" onclick="navTo(this)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        Dashboard
+      </button>
+    </div>
+    <div class="ng">
+      <div class="ng-lbl">Sources</div>
+      <button class="nl" onclick="sidebarFilter('source','IRDAI',this)">
+        <img src="/ilogo.png" alt="IRDAI" class="src-logo" onerror="this.style.display='none'"/>IRDAI
+      </button>
+      <button class="nl" onclick="sidebarFilter('source','SEBI',this)">
+        <img src="/slogo.png" alt="SEBI" class="src-logo" onerror="this.style.display='none'"/>SEBI
+      </button>
+      <button class="nl" onclick="sidebarFilter('source','DFS',this)">
+        <img src="/dlogo.png" alt="DFS" class="src-logo" onerror="this.style.display='none'"/>DFS
+      </button>
+    </div>
+    <div class="ng">
+      <div class="ng-lbl">Impact</div>
+      <button class="nl" onclick="sidebarFilter('impact','High',this)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M3 13h10"/></svg>High Impact
+      </button>
+      <button class="nl" onclick="sidebarFilter('impact','Medium',this)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M3 13h10"/></svg>Medium Impact
+      </button>
+    </div>
+    <div class="ng">
+      <button class="ng-lbl-btn" onclick="toggleSidebarSection('dept-section','dept-chevron')">
+        <span class="ng-lbl" style="pointer-events:none">Departments</span>
+        <svg id="dept-chevron" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.8" style="width:9px;height:9px;transition:transform .2s;flex-shrink:0;transform:rotate(-90deg)"><path d="M1 1l4 4 4-4"/></svg>
+      </button>
+      <div id="dept-section" class="ng-collapsible collapsed">
+        <button class="nl nl-dept" data-dept="Compliance" onclick="filterByDept('Compliance')">
+          <span class="sb-dept-dot" style="background:#1d4ed8"></span>Compliance
+          <span class="sb-dept-count" id="sdept-Compliance"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Legal" onclick="filterByDept('Legal')">
+          <span class="sb-dept-dot" style="background:#6d28d9"></span>Legal
+          <span class="sb-dept-count" id="sdept-Legal"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Actuarial" onclick="filterByDept('Actuarial')">
+          <span class="sb-dept-dot" style="background:#c2410c"></span>Actuarial
+          <span class="sb-dept-count" id="sdept-Actuarial"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Finance" onclick="filterByDept('Finance')">
+          <span class="sb-dept-dot" style="background:#166534"></span>Finance
+          <span class="sb-dept-count" id="sdept-Finance"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="HR" onclick="filterByDept('HR')">
+          <span class="sb-dept-dot" style="background:#86198f"></span>HR
+          <span class="sb-dept-count" id="sdept-HR"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="IT" onclick="filterByDept('IT')">
+          <span class="sb-dept-dot" style="background:#0369a1"></span>IT
+          <span class="sb-dept-count" id="sdept-IT"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Operations" onclick="filterByDept('Operations')">
+          <span class="sb-dept-dot" style="background:#854d0e"></span>Operations
+          <span class="sb-dept-count" id="sdept-Operations"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Distribution" onclick="filterByDept('Distribution')">
+          <span class="sb-dept-dot" style="background:#be123c"></span>Distribution
+          <span class="sb-dept-count" id="sdept-Distribution"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Risk Management" onclick="filterByDept('Risk Management')">
+          <span class="sb-dept-dot" style="background:#9a3412"></span>Risk Management
+          <span class="sb-dept-count" id="sdept-RiskManagement"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Investment" onclick="filterByDept('Investment')">
+          <span class="sb-dept-dot" style="background:#14532d"></span>Investment
+          <span class="sb-dept-count" id="sdept-Investment"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Underwriting" onclick="filterByDept('Underwriting')">
+          <span class="sb-dept-dot" style="background:#713f12"></span>Underwriting
+          <span class="sb-dept-count" id="sdept-Underwriting"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Customer Service" onclick="filterByDept('Customer Service')">
+          <span class="sb-dept-dot" style="background:#075985"></span>Customer Service
+          <span class="sb-dept-count" id="sdept-CustomerService"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Marketing" onclick="filterByDept('Marketing')">
+          <span class="sb-dept-dot" style="background:#9d174d"></span>Marketing
+          <span class="sb-dept-count" id="sdept-Marketing"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Audit" onclick="filterByDept('Audit')">
+          <span class="sb-dept-dot" style="background:#475569"></span>Audit
+          <span class="sb-dept-count" id="sdept-Audit"></span>
+        </button>
+        <button class="nl nl-dept" data-dept="Product Development" onclick="filterByDept('Product Development')">
+          <span class="sb-dept-dot" style="background:#065f46"></span>Product Dev
+          <span class="sb-dept-count" id="sdept-ProductDevelopment"></span>
+        </button>
+      </div>
+    </div>
+    <div class="ng">
+      <div class="ng-lbl">Preferences</div>
+      <button class="nl" id="theme-btn" onclick="toggleTheme()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M3.5 12.5l1.4-1.4M11.1 4.9l1.4-1.4"/></svg>
+        <span id="theme-lbl">Light Mode</span>
+      </button>
+      <a href="/logout" class="nl" style="text-decoration:none;color:inherit">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3H3a1 1 0 00-1 1v8a1 1 0 001 1h3M10 11l3-3-3-3M13 8H6"/></svg>Sign Out
+      </a>
+    </div>
+    <div class="ng">
+      <div class="ng-lbl">Sync</div>
+      <button class="nl nl-sync" id="sync-btn" onclick="triggerScrape(this,false)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8a6 6 0 1112 0"/><path d="M14 8l-2-2-2 2"/></svg>Sync Now
+      </button>
+      <button class="nl" id="resync-btn" onclick="triggerScrape(this,true)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3a7 7 0 110 10M3 3v4h4"/></svg>Full Resync
+      </button>
+      <button class="nl" onclick="exportCSV()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h10M8 3v7M5 7l3 3 3-3"/></svg>Export CSV
+      </button>
+    </div>
+  </nav>
+
+  <!-- SYNC LIVE PANEL - appears below sync buttons when active -->
+  <div class="sb-sync-panel" id="sb-sync-panel" style="display:none">
+    <div class="sb-sync-header">
+      <span class="sb-sync-dot"></span>
+      <span id="sb-sync-title">Syncing...</span>
+      <button onclick="document.getElementById('sb-sync-panel').style.display='none'" style="margin-left:auto;background:none;border:none;cursor:pointer;color:var(--t3);font-size:14px;padding:0">x</button>
+    </div>
+    <div class="sb-sync-bar"><div class="sb-sync-fill" id="sb-sync-fill"></div></div>
+    <div class="sb-sync-log" id="sb-sync-log"></div>
+    <div class="sb-sync-summary" id="sb-sync-summary"></div>
+  </div>
+  <div class="sb-foot"><span class="ldot"></span><span id="sync-status">Connecting...</span></div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Topbar - stats centered + tab switcher -->
+  <div class="topbar">
+    <div class="stats-inline">
+      <div class="sc">
+        <div class="sc-icon sci-total">LIB</div>
+        <div class="sc-body">
+          <div class="sl">Total Library</div>
+          <div class="sv-row"><span class="sv" id="st-total">...</span><span class="tag tag-new" id="st-week">...</span></div>
+          <div class="sm">this week</div>
+        </div>
+      </div>
+      <div class="sc" onclick="sidebarFilter('source','IRDAI',null)" title="Click to filter IRDAI">
+        <div class="sc-icon sci-irdai"><img src="/ilogo.png" alt="IRDAI" class="stat-logo" onerror="this.outerHTML='<span style=font-size:9px;font-weight:700;color:#334155>IRD</span>'"/></div>
+        <div class="sc-body">
+          <div class="sl">IRDAI</div>
+          <div class="sv-row"><span class="sv" id="st-irdai">...</span></div>
+          <div class="sm">circulars &amp; regs</div>
+        </div>
+      </div>
+      <div class="sc" onclick="sidebarFilter('source','SEBI',null)" title="Click to filter SEBI">
+        <div class="sc-icon sci-sebi"><img src="/slogo.png" alt="SEBI" class="stat-logo" onerror="this.outerHTML='<span style=font-size:9px;font-weight:700;color:#991b1b>SBI</span>'"/></div>
+        <div class="sc-body">
+          <div class="sl">SEBI</div>
+          <div class="sv-row"><span class="sv" id="st-sebi">...</span><span class="tag tag-hi" id="st-hi">...</span></div>
+          <div class="sm">high impact</div>
+        </div>
+      </div>
+      <div class="sc" onclick="sidebarFilter('source','DFS',null)" title="Click to filter DFS">
+        <div class="sc-icon sci-dfs"><img src="/dlogo.png" alt="DFS" class="stat-logo" onerror="this.outerHTML='<span style=font-size:9px;font-weight:700;color:#166534>DFS</span>'"/></div>
+        <div class="sc-body">
+          <div class="sl">DFS</div>
+          <div class="sv-row"><span class="sv" id="st-dfs">...</span></div>
+          <div class="sm">acts &amp; rules</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+      <div class="tab-switcher">
+        <button class="tab-btn active" id="tab-library" onclick="switchTab('library')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="width:11px;height:11px"><rect x="1" y="1" width="5" height="5" rx=".8"/><rect x="8" y="1" width="5" height="5" rx=".8"/><rect x="1" y="8" width="5" height="5" rx=".8"/><rect x="8" y="8" width="5" height="5" rx=".8"/></svg>
+          Library
+        </button>
+        <button class="tab-btn" id="tab-whatsnew" onclick="switchTab('whatsnew')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="width:11px;height:11px"><circle cx="7" cy="7" r="5.5"/><path d="M7 4.5v2.5l1.5 1"/></svg>
+          What's New
+          <span class="tab-badge" id="wn-badge" style="display:none">0</span>
+        </button>
+      </div>
+      <button id="admin-users-btn" class="btn btn-o" style="display:none" onclick="openUsersModal()">Manage Users</button>
+      <div id="topbar-user-pill" style="display:flex;align-items:center;gap:7px;padding:5px 12px;background:var(--off);border:1px solid var(--b);border-radius:8px;font-size:12px;color:var(--t2);font-weight:500;cursor:default"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="width:12px;height:12px;flex-shrink:0"><circle cx="7" cy="5" r="2.5"/><path d="M2 12c0-2.8 2.2-4 5-4s5 1.2 5 4"/></svg><span id="topbar-username">-</span></div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="body-grid" style="position:relative">
+
+    <!-- LANDING PAGE (shown on first load, hidden after picking a source) -->
+    <div class="landing" id="landing-page">
+      <div class="landing-title">
+        <h2>Welcome to Policy Insights</h2>
+        <p>Choose a regulatory source or department to explore, or browse the full library</p>
+      </div>
+
+      <!-- Row 1: Source tiles -->
+      <div class="landing-section-lbl">Browse by Source</div>
+      <div class="landing-cards">
+        <div class="lcard lcard-total" onclick="hideLanding()">
+          <div class="lcard-logo-placeholder" style="background:var(--acl);color:var(--accent)">ALL</div>
+          <div>
+            <div class="lcard-name">Full Library</div>
+            <div class="lcard-desc">All regulatory documents across IRDAI, SEBI and DFS in one unified view</div>
+          </div>
+          <span class="lcard-count" id="lc-total">...</span>
+        </div>
+        <div class="lcard" onclick="hideLanding('IRDAI')">
+          <img src="/ilogo.png" alt="IRDAI" class="lcard-logo" onerror="this.outerHTML='<div class=lcard-logo-placeholder>IRDAI</div>'"/>
+          <div>
+            <div class="lcard-name">IRDAI</div>
+            <div class="lcard-desc">Insurance Regulatory and Development Authority - circulars, notifications, guidelines & orders</div>
+          </div>
+          <span class="lcard-count" id="lc-irdai">...</span>
+        </div>
+        <div class="lcard" onclick="hideLanding('SEBI')">
+          <img src="/slogo.png" alt="SEBI" class="lcard-logo" onerror="this.outerHTML='<div class=lcard-logo-placeholder>SEBI</div>'"/>
+          <div>
+            <div class="lcard-name">SEBI</div>
+            <div class="lcard-desc">Securities and Exchange Board of India - circulars, master circulars, regulations & guidelines</div>
+          </div>
+          <span class="lcard-count" id="lc-sebi">...</span>
+        </div>
+        <div class="lcard" onclick="hideLanding('DFS')">
+          <img src="/dlogo.png" alt="DFS" class="lcard-logo" onerror="this.outerHTML='<div class=lcard-logo-placeholder>DFS</div>'"/>
+          <div>
+            <div class="lcard-name">DFS</div>
+            <div class="lcard-desc">Department of Financial Services - Insurance Act, associated rules & legislative framework</div>
+          </div>
+          <span class="lcard-count" id="lc-dfs">...</span>
+        </div>
+      </div>
+
+      <!-- Row 2: Department tiles (shown only when AI analysis exists) -->
+      <div id="landing-dept-row" style="display:none;width:100%;max-width:860px">
+        <div class="landing-section-lbl">Browse by Department Impact</div>
+        <div class="landing-dept-grid" id="landing-dept-grid"></div>
+      </div>
+    </div>
+
+    <!-- DOCS -->
+    <div class="docs-panel">
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <!-- Search -->
+        <div class="search-wrap">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3 3"/></svg>
+          <input type="text" id="searchInput" placeholder="Search regulations, circulars, policy numbers, topics..." oninput="applyFilters()"/>
+          <span class="search-count" id="search-count"></span>
+        </div>
+        <!-- Dropdown filters -->
+        <div class="filter-row">
+
+          <!-- Source dropdown -->
+          <div class="fd-wrap">
+            <button class="fd-btn" id="fd-src-btn" onclick="toggleDD('src')">
+              <span id="fd-src-lbl">All Sources</span>
+              <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+            </button>
+            <div class="fd-menu" id="fd-src-menu">
+              <button class="fd-item active" onclick="setFilter('source','','All Sources','src')"><span class="fi-dot" style="background:#94a3b8"></span>All Sources</button>
+              <div class="fd-divider"></div>
+              <button class="fd-item" onclick="setFilter('source','IRDAI','IRDAI','src')"><span class="fi-dot" style="background:#3b82f6"></span>IRDAI</button>
+              <button class="fd-item" onclick="setFilter('source','SEBI','SEBI','src')"><span class="fi-dot" style="background:#f97316"></span>SEBI</button>
+              <button class="fd-item" onclick="setFilter('source','DFS','DFS','src')"><span class="fi-dot" style="background:#22c55e"></span>Dept. Financial Services</button>
+            </div>
+          </div>
+
+          <!-- Type dropdown -->
+          <div class="fd-wrap">
+            <button class="fd-btn" id="fd-type-btn" onclick="toggleDD('type')">
+              <span id="fd-type-lbl">All Types</span>
+              <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+            </button>
+            <div class="fd-menu" id="fd-type-menu">
+              <button class="fd-item active" onclick="setFilter('type','','All Types','type')">All Types</button>
+              <div class="fd-divider"></div>
+              <button class="fd-item" onclick="setFilter('type','Master Circular','Master Circular','type')">Master Circular</button>
+              <button class="fd-item" onclick="setFilter('type','Circular','Circular','type')">Circular</button>
+              <button class="fd-item" onclick="setFilter('type','Notification','Notification','type')">Notification</button>
+              <button class="fd-item" onclick="setFilter('type','Regulation','Regulation','type')">Regulation</button>
+              <button class="fd-item" onclick="setFilter('type','Act','Act / Rules','type')">Act / Rules</button>
+              <button class="fd-item" onclick="setFilter('type','AML','AML/CFT','type')">AML/CFT</button>
+              <button class="fd-item" onclick="setFilter('type','Guidelines','Guidelines','type')">Guidelines</button>
+            </div>
+          </div>
+
+          <!-- Impact dropdown -->
+          <div class="fd-wrap">
+            <button class="fd-btn" id="fd-imp-btn" onclick="toggleDD('imp')">
+              <span id="fd-imp-lbl">All Impact</span>
+              <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+            </button>
+            <div class="fd-menu" id="fd-imp-menu">
+              <button class="fd-item active" onclick="setFilter('impact','','All Impact','imp')">All Impact Levels</button>
+              <div class="fd-divider"></div>
+              <button class="fd-item" onclick="setFilter('impact','High','High','imp')"><span class="fi-dot" style="background:#ef4444"></span>High - Core product / mandatory</button>
+              <button class="fd-item" onclick="setFilter('impact','Medium','Medium','imp')"><span class="fi-dot" style="background:#f59e0b"></span>Medium - Operational / reporting</button>
+              <button class="fd-item" onclick="setFilter('impact','Low','Low','imp')"><span class="fi-dot" style="background:#94a3b8"></span>Low - General regulatory info</button>
+            </div>
+          </div>
+
+          <!-- Date range -->
+          <div class="fd-wrap">
+            <button class="fd-btn" id="fd-date-btn" onclick="toggleDD('date')">
+              <span id="fd-date-lbl">Any Date</span>
+              <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+            </button>
+            <div class="fd-menu" id="fd-date-menu" style="min-width:230px;padding:10px 12px">
+              <div style="font-size:11px;color:var(--t3);margin-bottom:8px;font-weight:500;text-transform:uppercase;letter-spacing:.8px">Date range</div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font-size:11px;color:var(--t3);width:26px">From</span>
+                  <input type="date" id="date-from" style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid var(--b);font-size:12px;font-family:'JetBrains Mono',monospace;outline:none" onchange="applyDateFilter()"/>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font-size:11px;color:var(--t3);width:26px">To</span>
+                  <input type="date" id="date-to" style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid var(--b);font-size:12px;font-family:'JetBrains Mono',monospace;outline:none" onchange="applyDateFilter()"/>
+                </div>
+                <button onclick="clearDate()" style="margin-top:2px;padding:4px;font-size:11px;color:var(--t3);background:none;border:none;cursor:pointer;text-align:left">Clear dates</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Department filter -->
+          <div class="fd-wrap">
+            <button class="fd-btn" id="fd-dept-btn" onclick="toggleDD('dept')">
+              <span id="fd-dept-lbl">All Depts</span>
+              <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+            </button>
+            <div class="fd-menu" id="fd-dept-menu" style="min-width:190px;max-height:280px;overflow-y:auto">
+              <button class="fd-item active" onclick="setFilter('dept','','All Depts','dept')"><span class="fi-dot" style="background:#94a3b8"></span>All Departments</button>
+              <div class="fd-divider"></div>
+              <button class="fd-item" onclick="setFilter('dept','Compliance','Compliance','dept')"><span class="fi-dot" style="background:#1d4ed8"></span>Compliance</button>
+              <button class="fd-item" onclick="setFilter('dept','Legal','Legal','dept')"><span class="fi-dot" style="background:#6d28d9"></span>Legal</button>
+              <button class="fd-item" onclick="setFilter('dept','Actuarial','Actuarial','dept')"><span class="fi-dot" style="background:#c2410c"></span>Actuarial</button>
+              <button class="fd-item" onclick="setFilter('dept','Finance','Finance','dept')"><span class="fi-dot" style="background:#166534"></span>Finance</button>
+              <button class="fd-item" onclick="setFilter('dept','HR','HR','dept')"><span class="fi-dot" style="background:#86198f"></span>HR</button>
+              <button class="fd-item" onclick="setFilter('dept','IT','IT','dept')"><span class="fi-dot" style="background:#0369a1"></span>IT</button>
+              <button class="fd-item" onclick="setFilter('dept','Operations','Operations','dept')"><span class="fi-dot" style="background:#854d0e"></span>Operations</button>
+              <button class="fd-item" onclick="setFilter('dept','Distribution','Distribution','dept')"><span class="fi-dot" style="background:#be123c"></span>Distribution</button>
+              <button class="fd-item" onclick="setFilter('dept','Risk Management','Risk Mgmt','dept')"><span class="fi-dot" style="background:#9a3412"></span>Risk Management</button>
+              <button class="fd-item" onclick="setFilter('dept','Investment','Investment','dept')"><span class="fi-dot" style="background:#14532d"></span>Investment</button>
+              <button class="fd-item" onclick="setFilter('dept','Underwriting','Underwriting','dept')"><span class="fi-dot" style="background:#713f12"></span>Underwriting</button>
+              <button class="fd-item" onclick="setFilter('dept','Customer Service','Customer Svc','dept')"><span class="fi-dot" style="background:#075985"></span>Customer Service</button>
+              <button class="fd-item" onclick="setFilter('dept','Marketing','Marketing','dept')"><span class="fi-dot" style="background:#9d174d"></span>Marketing</button>
+              <button class="fd-item" onclick="setFilter('dept','Audit','Audit','dept')"><span class="fi-dot" style="background:#475569"></span>Audit</button>
+              <button class="fd-item" onclick="setFilter('dept','Product Development','Product Dev','dept')"><span class="fi-dot" style="background:#065f46"></span>Product Development</button>
+            </div>
+          </div>
+
+          <button onclick="clearAll()" id="clear-filters-btn" style="display:flex;opacity:0.4;pointer-events:none;padding:7px 14px;border:1.5px solid var(--b);border-radius:8px;background:var(--w);cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;font-weight:500;color:var(--t3);transition:all .12s;white-space:nowrap" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--b)';this.style.color='var(--t3)'">Clear</button>
+        </div><!-- /filter-row -->
+
+        <!-- Active filter badges -->
+        <div class="filter-active-tags" id="active-tags"></div>
+      </div>
+
+      <!-- Doc list -->
+      <div class="doc-list" id="doc-list">
+        <div class="loading"><span class="spinner"></span>Loading documents...</div>
+      </div>
+    </div>
+
+    <!-- RESIZE HANDLE -->
+    <div class="resize-handle" id="resize-handle" title="Drag to resize"></div>
+
+    <!-- CHAT PANEL -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="chat-header-top">
+          <div class="chat-title">Policy AI Assistant</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="chat-model">gpt-oss:120b-cloud  |  Ollama</div>
+            <button onclick="clearChat()" title="Clear chat" style="background:none;border:1px solid var(--b);border-radius:6px;padding:2px 8px;font-size:11px;color:var(--t3);cursor:pointer;font-family:'Inter',sans-serif">Clear</button>
+          </div>
+        </div>
+        <div class="chat-sub">Ask anything about regulations  |  Drag a doc in for deep analysis</div>
+      </div>
+
+      <!-- Drop zone -->
+      <div class="drop-zone" id="drop-zone" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+        <div class="dz-empty" id="dz-empty"><span class="dz-empty-icon">+</span>Drop documents here to chat about them</div>
+        <div class="dz-pills" id="dz-pills" style="display:none"></div>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-msgs" id="chat-msgs">
+        <div class="msg ai">
+          <div class="ava">AI</div>
+          <div class="bub">Hi! I'm your Policy Insights assistant.<br><br>
+          You can ask me anything - I'll search your regulatory database to answer:<br>
+          - <em>"Any new SEBI circulars?"</em><br>
+          - <em>"What are the latest IRDAI notifications?"</em><br>
+          - <em>"Summarise recent high-impact docs"</em><br><br>
+          To analyse a <strong>specific document</strong> in depth, drag it from the list into the drop zone above - I'll fetch and read the PDF automatically.</div>
+        </div>
+      </div>
+
+      <div class="typing-indicator" id="typing">
+        <span></span><span></span><span></span>
+        <span class="typing-text typing-label">Thinking...</span>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="chat-hints" id="chat-hints">
+          <button class="hint" onclick="useHint(this)">Latest IRDAI circulars summary</button>
+          <button class="hint" onclick="useHint(this)">Surrender value rule changes</button>
+          <button class="hint" onclick="useHint(this)">EoM compliance checklist</button>
+          <button class="hint" onclick="useHint(this)">Key deadlines this quarter</button>
+        </div>
+        <div class="chat-row">
+          <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask about any regulation or policy topic..." onkeydown="chatKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="chat-send" id="chat-send" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WHAT'S NEW PANEL - inside .main, replaces body-grid when active -->
+  <div class="wn-panel" id="wn-panel">
+    <div class="wn-header">
+      <div class="wn-header-top">
+        <div>
+          <div class="wn-title" id="wn-title">What's New</div>
+          <div class="wn-meta" id="wn-meta">Loading...</div>
+        </div>
+        <div id="wn-dept-badge-wrap"></div>
+      </div>
+      <div class="wn-dept-row" id="wn-dept-row" style="display:none"></div>
+      <div class="wn-stats-row" id="wn-stats-row"></div>
+      <div class="wn-filter-row" id="wn-filter-row" style="display:none;margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <div class="wn-body" id="wn-body">
+      <div class="loading"><span class="spinner"></span>Loading documents...</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="review-modal-overlay" id="reviewModal">
+  <div class="review-modal">
+    <h3 id="rm-heading">Mark as Reviewed</h3>
+    <div class="rm-sub" id="rm-doc-title"></div>
+    <div class="rm-field">
+      <label>Your Name *</label>
+      <input type="text" id="rm-reviewer" placeholder="e.g. Priya Sharma" autocomplete="name"/>
+    </div>
+    <div class="rm-field">
+      <label>Remarks <span style="font-weight:400;color:var(--t3)">(optional)</span></label>
+      <textarea id="rm-remarks" placeholder="e.g. Reviewed - no action required for our products" rows="3"></textarea>
+    </div>
+    <div class="rm-actions">
+      <button class="rm-btn-primary" id="rm-submit" onclick="submitReview()">Mark Reviewed</button>
+      <button class="rm-btn-cancel" onclick="closeReviewModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN USERS MODAL -->
+<div class="mo" id="usersModal" onclick="if(event.target===this)closeUsersModal()">
+  <div class="modal" style="width:920px;max-width:96vw">
+    <div class="mh">
+      <div class="mh-l">
+        <div class="ms">Administration</div>
+        <div class="mt">User Access Management</div>
+      </div>
+      <button class="mclose" onclick="closeUsersModal()">x</button>
+    </div>
+    <div class="mb">
+      <div class="users-grid">
+        <div>
+          <div class="mlbl">Existing Users</div>
+          <div class="users-list" id="users-list"></div>
+        </div>
+        <div class="uform">
+          <h4 id="uform-title">Create User</h4>
+          <div class="ufield">
+            <label>Username</label>
+            <input type="text" id="u-username" autocomplete="off"/>
+          </div>
+          <div class="ufield">
+            <label>Password <span style="color:var(--t3)">(blank keeps current for edit)</span></label>
+            <input type="password" id="u-password" autocomplete="new-password"/>
+          </div>
+          <div class="ufield">
+            <label>Role</label>
+            <select id="u-role" onchange="onUserRoleChange()">
+              <option value="user">User</option>
+              <option value="dept">Dept</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="ufield">
+            <label>Primary Department</label>
+            <select id="u-primary-dept"></select>
+          </div>
+          <div class="ufield">
+            <label>Department Access</label>
+            <div class="udepts" id="u-depts"></div>
+          </div>
+          <div class="uform-actions">
+            <button class="btn btn-p" style="font-size:12px" onclick="saveUserAccess()" id="u-save-btn">Create User</button>
+            <button class="btn btn-o" style="font-size:12px" onclick="resetUserForm()">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="mo" id="docModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mh">
+      <div class="mh-l">
+        <div class="ms" id="m-src"></div>
+        <div class="mt" id="m-title"></div>
+      </div>
+      <button class="mclose" onclick="closeModal()">x</button>
+    </div>
+    <div class="mb">
+      <div style="margin-bottom:12px">
+        <div class="mlbl">Details</div>
+        <div class="chips2" id="m-chips"></div>
+        <div class="ireason" id="m-reason"></div>
+      </div>
+      <!-- DEPT IMPACT SECTION - shown only when analysis exists -->
+      <div id="m-dept-section" style="display:none;margin-bottom:14px">
+        <div class="mlbl">Department Impact Analysis <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;color:var(--t3)">(AI-generated)</span></div>
+        <div id="m-dept-tags" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px"></div>
+        <div id="m-dept-impacts"></div>
+      </div>
+      <div>
+        <div class="mlbl">AI Summary <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;color:var(--t3)">(via Ollama  |  gpt120b)</span></div>
+        <div class="sum-box" id="m-summary"><span class="sum-ph">Click "Generate Summary" to analyse this document with AI.</span></div>
+      </div>
+    </div>
+    <div class="ma">
+      <button class="btn btn-p" style="font-size:12px" onclick="generateSummary()">Generate Summary</button>
+      <button class="btn btn-p" style="font-size:12px;background:var(--blue)" onclick="openDocChat()">Chat with Doc</button>
+      <button class="btn btn-o" style="font-size:12px" onclick="addToChat()">+ Add to Main Chat</button>
+      <a id="m-src-link" href="#" target="_blank" class="btn btn-o" style="font-size:12px;text-decoration:none">Open Source</a>
+      <button class="btn btn-o" style="font-size:12px" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOC CHAT MODAL -->
+<div class="mo" id="docChatModal" onclick="if(event.target===this)closeDocChat()">
+  <div class="modal" style="width:620px;max-width:96vw;height:78vh;display:flex;flex-direction:column">
+    <div class="mh">
+      <div class="mh-l">
+        <div class="ms" id="dc-src"></div>
+        <div class="mt" id="dc-title" style="font-size:13px;max-width:480px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+      </div>
+      <button class="mclose" onclick="closeDocChat()">x</button>
+    </div>
+    <!-- Chat messages -->
+    <div id="dc-msgs" style="flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;background:var(--off)"></div>
+    <!-- Typing -->
+    <div class="typing-indicator" id="dc-typing" style="display:none;padding:6px 16px">
+      <span></span><span></span><span></span>
+      <span class="typing-text dc-typing-label">Fetching PDF and analysing...</span>
+    </div>
+    <!-- Input -->
+    <div style="padding:10px 12px;border-top:1px solid var(--b);display:flex;gap:8px;background:#fff">
+      <textarea id="dc-input" rows="1" placeholder="Ask about this document..."
+        style="flex:1;resize:none;border:1px solid var(--b);border-radius:8px;padding:8px 12px;font-size:13px;font-family:'Inter',sans-serif;outline:none"
+        onkeydown="dcKey(event)" oninput="autoResize(this)"></textarea>
+      <button id="dc-send" onclick="sendDocChat()"
+        style="background:var(--blue);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif">Send</button>
+    </div>
+    <div style="padding:4px 16px 8px;font-size:10.5px;color:var(--t3)">
+      Answers based strictly on this document's PDF text only.
+    </div>
+  </div>
+</div>
+<script>
+// "?"? State "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+let allDocs=[], filteredDocs=[], chatHistory=[], contextDocs=[], currentModal=null;
+let fSrc='', fType='', fImp='', fDateFrom='', fDateTo='', fDept='';
+let draggingDoc=null, sending=false;
+let currentUser=null, usersCache=[], editingUserId=null;
+const ALL_DEPTS = [
+  "Compliance","Legal","Actuarial","Finance","HR","IT","Operations",
+  "Distribution","Risk Management","Investment","Underwriting",
+  "Customer Service","Marketing","Audit","Product Development"
+];
+
+// "?"? API "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+async function api(path, opts={}){
+  try{
+    const r = await fetch(path, opts);
+    if(r.status === 401){ window.location.href = '/login'; return null; }
+    return await r.json();
+  }
+  catch(e){ console.error('API',path,e); return null; }
+}
+
+// "?"? Helpers "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function fmtDate(d){
+  if(!d || d==='-') return '-';
+  try{
+    // Full date: YYYY-MM-DD
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d)){
+      return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+    }
+    // Month-year only: YYYY-MM
+    if(/^\d{4}-\d{2}$/.test(d)){
+      const [yr, mo] = d.split('-');
+      return new Date(yr, parseInt(mo)-1, 1).toLocaleDateString('en-IN',{month:'short',year:'numeric'});
+    }
+    // Year only: YYYY
+    if(/^\d{4}$/.test(d)) return d;
+    return d;
+  } catch{ return d; }
+}
+
+function chipCls(s){ return s==='IRDAI'?'ci':s==='SEBI'?'cs':s==='DFS'?'cd':'cx'; }
+function impCls(l){ return l==='High'?'ih':l==='Medium'?'im':'il'; }
+function deptCls(d){
+  const m = {'Compliance':'dc-compliance','Legal':'dc-legal','Actuarial':'dc-actuarial',
+    'Finance':'dc-finance','HR':'dc-hr','IT':'dc-it','Operations':'dc-operations',
+    'Distribution':'dc-distribution','Risk Management':'dc-risk','Investment':'dc-investment',
+    'Underwriting':'dc-underwriting','Customer Service':'dc-customer','Marketing':'dc-marketing',
+    'Audit':'dc-audit','Product Development':'dc-product'};
+  return m[d] || 'dc-audit';
+}
+
+function toggleSidebarSection(sectionId, chevronId){
+  const sec = document.getElementById(sectionId);
+  const chev = document.getElementById(chevronId);
+  const collapsed = sec.classList.toggle('collapsed');
+  if(chev) chev.style.transform = collapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
+}
+
+function filterByDept(dept){
+  fDept = fDept === dept ? '' : dept;
+  // Highlight matching sidebar button cleanly
+  document.querySelectorAll('.nl-dept').forEach(b => {
+    b.classList.toggle('active', !!fDept && b.dataset.dept === fDept);
+  });
+  // Sync dropdown label
+  const deptLbl = document.getElementById('fd-dept-lbl');
+  if(deptLbl) deptLbl.textContent = fDept || 'All Depts';
+  const deptBtn = document.getElementById('fd-dept-btn');
+  if(deptBtn) deptBtn.classList.toggle('has-val', !!fDept);
+  applyFilters();
+}
+
+function updateSidebarDeptCounts(){
+  const counts = {};
+  allDocs.forEach(d => {
+    try {
+      JSON.parse(d.dept_tags||'[]').forEach(t => counts[t] = (counts[t]||0)+1);
+    } catch{}
+  });
+  const idMap = {
+    'Compliance':'Compliance','Legal':'Legal','Actuarial':'Actuarial',
+    'Finance':'Finance','HR':'HR','IT':'IT','Operations':'Operations',
+    'Distribution':'Distribution','Risk Management':'RiskManagement',
+    'Investment':'Investment','Underwriting':'Underwriting',
+    'Customer Service':'CustomerService','Marketing':'Marketing',
+    'Audit':'Audit','Product Development':'ProductDevelopment'
+  };
+  Object.entries(idMap).forEach(([dept, elId]) => {
+    const el = document.getElementById('sdept-'+elId);
+    if(el) el.textContent = counts[dept] || '';
+  });
+}
+
+// "?"? Stats "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+async function loadStats(){
+  const d=await api('/api/stats'); if(!d) return;
+  document.getElementById('st-total').textContent = d.total;
+  document.getElementById('st-week').textContent  = '+'+d.new_this_week;
+  document.getElementById('st-irdai').textContent = d.by_source['IRDAI']||0;
+  document.getElementById('st-sebi').textContent  = d.by_source['SEBI']||0;
+  document.getElementById('st-dfs').textContent   = d.by_source['DFS']||0;
+  document.getElementById('st-hi').textContent    = d.by_impact['High']||0;
+  document.getElementById('alert-count').textContent = d.unread_alerts;
+  document.getElementById('sync-status').textContent =
+    'Live  |  '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+// "?"? Docs "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+let displayPage = 0;
+const DISPLAY_PAGE_SIZE = 100;
+
+async function loadDocs(){
+  document.getElementById('doc-list').innerHTML='<div class="loading"><span class="spinner"></span>Loading...</div>';
+  const d=await api('/api/documents?limit=2000');
+  if(!d){ document.getElementById('doc-list').innerHTML='<div class="empty">Cannot reach server.</div>'; return; }
+  allDocs=(d.documents||[]).sort((a,b)=>{
+    // Pad partial dates for correct string sort: "2025" -> "2025-99", "2025-03" -> "2025-03-99"
+    const pad = s => !s ? '0000-00-00' : s.length===4 ? s+'-99-99' : s.length===7 ? s+'-99' : s;
+    return pad(b.pub_date).localeCompare(pad(a.pub_date));
+  });
+  displayPage = 0;
+  applyFilters();
+  updateLandingCounts();
+  updateSidebarDeptCounts();
+}
+
+function applyFilters(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  filteredDocs=allDocs.filter(doc=>{
+    if(fSrc  && doc.source!==fSrc) return false;
+    if(fType && !doc.category.toLowerCase().includes(fType.toLowerCase())) return false;
+    if(fImp  && (doc.ai_impact_level||doc.impact_level)!==fImp) return false;
+    if(q && !doc.title.toLowerCase().includes(q) && !doc.category.toLowerCase().includes(q)) return false;
+    if(fDateFrom && doc.pub_date && doc.pub_date<fDateFrom) return false;
+    if(fDateTo   && doc.pub_date && doc.pub_date>fDateTo)   return false;
+    if(fDept){ try{ const t=JSON.parse(doc.dept_tags||'[]'); if(!t.includes(fDept)) return false; }catch{return false;} }
+    return true;
+  });
+  document.getElementById('search-count').textContent =
+    filteredDocs.length<allDocs.length ? filteredDocs.length+' of '+allDocs.length : allDocs.length+' docs';
+  displayPage = 0;
+  _updateClearBtn();
+  renderDocs();
+  renderActiveTags();
+}
+
+function renderDocs(){
+  if(!filteredDocs.length){
+    document.getElementById('doc-list').innerHTML='<div class="empty">No documents match your filters.</div>';
+    return;
+  }
+  const visible = filteredDocs.slice(0, (displayPage + 1) * DISPLAY_PAGE_SIZE);
+  const hasMore = visible.length < filteredDocs.length;
+
+  document.getElementById('doc-list').innerHTML =
+    visible.map(doc=>{
+      const depts = (() => { try { return JSON.parse(doc.dept_tags||'[]'); } catch{ return []; } })();
+      let subfuncs = {};
+      try { subfuncs = JSON.parse(doc.dept_subfuncs||'{}'); } catch{}
+
+      const deptChips = depts.slice(0,4).map(d => {
+        const subs = (subfuncs[d]||[]).slice(0,2); // show up to 2 subfunctions
+        const subHtml = subs.length
+          ? `<span style="opacity:.65;font-size:8.5px;margin-left:3px">- ${subs.join(', ')}</span>`
+          : '';
+        return `<span class="dept-chip ${deptCls(d)}" onclick="event.stopPropagation();filterByDept('${d}')" title="${d}${subs.length?'  |  '+subs.join(', '):''}">
+          ${d}${subHtml}
+        </span>`;
+      }).join('') + (depts.length > 4 ? `<span class="dept-chip dc-audit">+${depts.length-4} more</span>` : '');
+
+      // AI impact replaces keyword impact - cleaner single badge
+      const effectiveImpact = doc.ai_impact_level || doc.impact_level || 'Low';
+      const isAI = !!doc.ai_impact_level;
+
+      return `
+    <div class="dr ${!doc.is_read?'unread':''}"
+         draggable="true"
+         data-id="${doc.id}"
+         data-title="${esc(doc.title)}"
+         ondragstart="onDragStart(event,this.dataset.id,this.dataset.title)"
+         ondragend="onDragEnd(event)"
+         onclick="openDoc(${doc.id})">
+      <span class="chip ${chipCls(doc.source)}">${doc.source}</span>
+      <div class="doc-body">
+        <div class="doc-title">${!doc.is_read?'<span class="doc-unread-dot" title="Not opened yet"></span>':''}${esc(doc.title)}</div>
+        <div class="doc-meta">
+          <span class="doc-cat">${doc.category}</span>
+          <span class="doc-sep"> | </span>
+          <span class="doc-date">${fmtDate(doc.pub_date)||'Date unknown'}</span>
+          ${doc.ai_summary ? '<span class="doc-sep"> | </span><span class="doc-cat" style="color:var(--blue)">AI</span>' : ''}
+        </div>
+        ${depts.length ? `<div class="dept-chips">${deptChips}</div>` : (doc.impact_reason?`<div class="doc-reason">${esc(doc.impact_reason)}</div>`:'')}
+        <div class="drag-hint">Drag to chat</div>
+      </div>
+      <span class="imp ${impCls(effectiveImpact)}" title="${isAI?'AI-determined impact':'Keyword-based impact'}">${effectiveImpact}</span>
+    </div>`;
+    }).join('') +
+    (hasMore ? `<div style="padding:12px 16px;text-align:center">
+      <button onclick="loadMoreDocs()" style="background:none;border:1px solid var(--b);border-radius:7px;padding:7px 20px;font-size:12px;color:var(--t2);cursor:pointer;font-family:'Inter',sans-serif">
+        Load more - showing ${visible.length} of ${filteredDocs.length}
+      </button></div>` : `<div style="padding:8px 16px;text-align:center;font-size:11px;color:var(--t3)">All ${filteredDocs.length} docs shown</div>`);
+}
+
+function loadMoreDocs(){
+  displayPage++;
+  renderDocs();
+  // Keep scroll position
+}
+
+// "?"? Dropdown filters "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+const dds={};
+function toggleDD(id){
+  const menu=document.getElementById('fd-'+id+'-menu');
+  const btn =document.getElementById('fd-'+id+'-btn');
+  const isOpen=menu.classList.contains('open');
+  // Close all
+  ['src','type','imp','date'].forEach(x=>{
+    document.getElementById('fd-'+x+'-menu')?.classList.remove('open');
+    document.getElementById('fd-'+x+'-btn')?.classList.remove('open');
+  });
+  if(!isOpen){ menu.classList.add('open'); btn.classList.add('open'); }
+}
+// Close dropdowns on outside click
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.fd-wrap')) {
+    ['src','type','imp','date'].forEach(x=>{
+      document.getElementById('fd-'+x+'-menu')?.classList.remove('open');
+      document.getElementById('fd-'+x+'-btn')?.classList.remove('open');
+    });
+  }
+});
+
+function setFilter(field,val,label,ddId){
+  if(field==='source') fSrc=val;
+  else if(field==='type') fType=val;
+  else if(field==='impact') fImp=val;
+  else if(field==='dept') fDept=val;
+
+  document.getElementById('fd-'+ddId+'-lbl').textContent=label||'All';
+  document.getElementById('fd-'+ddId+'-btn').classList.toggle('has-val', val!=='');
+  document.querySelectorAll('#fd-'+ddId+'-menu .fd-item').forEach(b=>{
+    b.classList.toggle('active', b.textContent.trim().startsWith(label)||(!val&&b.textContent.includes('All')));
+  });
+  document.getElementById('fd-'+ddId+'-menu').classList.remove('open');
+  document.getElementById('fd-'+ddId+'-btn').classList.remove('open');
+  applyFilters();
+}
+
+function applyDateFilter(){
+  fDateFrom=document.getElementById('date-from').value;
+  fDateTo  =document.getElementById('date-to').value;
+  const lbl=fDateFrom&&fDateTo ? fDateFrom.slice(0,7)+' -> '+fDateTo.slice(0,7)
+           :fDateFrom ? 'From '+fDateFrom.slice(0,7)
+           :fDateTo   ? 'Until '+fDateTo.slice(0,7)
+           :'Any Date';
+  document.getElementById('fd-date-lbl').textContent=lbl;
+  document.getElementById('fd-date-btn').classList.toggle('has-val', !!(fDateFrom||fDateTo));
+  applyFilters();
+}
+
+function clearDate(){
+  document.getElementById('date-from').value='';
+  document.getElementById('date-to').value='';
+  fDateFrom=''; fDateTo='';
+  document.getElementById('fd-date-lbl').textContent='Any Date';
+  document.getElementById('fd-date-btn').classList.remove('has-val');
+  document.getElementById('fd-date-menu').classList.remove('open');
+  document.getElementById('fd-date-btn').classList.remove('open');
+  applyFilters();
+}
+
+function renderActiveTags(){
+  const tags=[];
+  if(fSrc)  tags.push({label:'Source: '+fSrc,      clear:()=>setFilter('source','','All Sources','src')});
+  if(fType) tags.push({label:'Type: '+fType,        clear:()=>setFilter('type','','All Types','type')});
+  if(fImp)  tags.push({label:'Impact: '+fImp,       clear:()=>setFilter('impact','','All Impact','imp')});
+  if(fDept) tags.push({label:'Dept: '+fDept,        clear:()=>setFilter('dept','','All Depts','dept')});
+  if(fDateFrom||fDateTo) tags.push({label:'Date range',clear:clearDate});
+  const q=document.getElementById('searchInput').value;
+  if(q) tags.push({label:'Search: "'+q+'"', clear:()=>{document.getElementById('searchInput').value='';applyFilters();}});
+  const el=document.getElementById('active-tags');
+  if(!tags.length){ el.innerHTML=''; return; }
+  el.innerHTML=tags.map((t,i)=>
+    `<span class="fat">${esc(t.label)}<button onclick="activeClear(${i})">-</button></span>`
+  ).join('');
+  window._clearFns=tags.map(t=>t.clear);
+}
+function activeClear(i){ window._clearFns[i](); }
+
+function clearAll(){
+  fSrc=''; fType=''; fImp=''; fDateFrom=''; fDateTo=''; fDept='';
+  document.getElementById('searchInput').value='';
+  document.getElementById('date-from').value='';
+  document.getElementById('date-to').value='';
+  ['src','type','imp','date','dept'].forEach(id=>{
+    const b=document.getElementById('fd-'+id+'-btn');
+    if(b) b.classList.remove('has-val');
+  });
+  // Clear all nav active states
+  document.querySelectorAll('.nl').forEach(b=>b.classList.remove('active'));
+  document.getElementById('fd-src-lbl').textContent='All Sources';
+  document.getElementById('fd-type-lbl').textContent='All Types';
+  document.getElementById('fd-imp-lbl').textContent='All Impact';
+  document.getElementById('fd-date-lbl').textContent='Any Date';
+  document.getElementById('fd-dept-lbl').textContent='All Depts';
+  document.querySelectorAll('.fd-item').forEach(b=>b.classList.toggle('active',b.textContent.includes('All')));
+  document.getElementById('clear-filters-btn').style.opacity='0.4';
+  document.getElementById('clear-filters-btn').style.pointerEvents='none';
+  applyFilters();
+}
+
+function _updateClearBtn(){
+  const active = fSrc||fType||fImp||fDateFrom||fDateTo||fDept||document.getElementById('searchInput').value;
+  const cb=document.getElementById('clear-filters-btn');cb.style.display='flex';cb.style.opacity=active?'1':'0.4';cb.style.pointerEvents=active?'auto':'none';
+}
+
+function sidebarFilter(field,val,navEl){
+  document.querySelectorAll('.nl').forEach(n=>n.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  if(field==='source'){ fSrc=val; document.getElementById('fd-src-lbl').textContent=val||'All Sources'; document.getElementById('fd-src-btn').classList.toggle('has-val',!!val); }
+  if(field==='impact'){ fImp=val; document.getElementById('fd-imp-lbl').textContent=val||'All Impact'; document.getElementById('fd-imp-btn').classList.toggle('has-val',!!val); }
+  applyFilters();
+}
+function navTo(el){ document.querySelectorAll('.nl').forEach(n=>n.classList.remove('active')); el.classList.add('active'); clearAll(); }
+
+// """""""""""""""""""""""""""""""""""""""""""
+// DRAG & DROP - bulletproof implementation
+// """""""""""""""""""""""""""""""""""""""""""
+// Problem 1: dragend fires before drop when crossing panels - solved by
+//   storing payload in dataTransfer (not a JS variable)
+// Problem 2: child elements inside drop-zone steal dragover/drop events - solved by
+//   pointer-events:none on all children via CSS + delegating to parent
+// Problem 3: this.dataset in inline handler may miss if event bubbles from child - solved by
+//   walking up to find the .dr row explicitly
+
+function onDragStart(e, id, title){
+  // Walk up to ensure we have the actual row element
+  let row = e.target;
+  while(row && !row.classList.contains('dr')) row = row.parentElement;
+  const realId    = row ? row.dataset.id    : id;
+  const realTitle = row ? row.dataset.title : title;
+
+  e.dataTransfer.setData('application/json', JSON.stringify({id: realId, title: realTitle}));
+  e.dataTransfer.setData('text/plain', realTitle);
+  e.dataTransfer.effectAllowed = 'copy';
+
+  if(row) row.classList.add('dragging');
+
+  // Light up drop zone after a tick (so it shows DURING drag)
+  requestAnimationFrame(() => {
+    document.getElementById('drop-zone')?.classList.add('primed');
+  });
+}
+
+function onDragEnd(e){
+  // Clean up all dragging classes
+  document.querySelectorAll('.dr.dragging').forEach(el => el.classList.remove('dragging'));
+  const dz = document.getElementById('drop-zone');
+  if(dz){ dz.classList.remove('primed'); dz.classList.remove('over'); }
+}
+
+function onDragOver(e){
+  e.preventDefault();
+  e.stopPropagation();
+  e.dataTransfer.dropEffect = 'copy';
+  document.getElementById('drop-zone')?.classList.add('over');
+}
+
+function onDragLeave(e){
+  const dz = document.getElementById('drop-zone');
+  if(!dz) return;
+  // relatedTarget is null when leaving the window entirely, or a node outside dz
+  if(!e.relatedTarget || !dz.contains(e.relatedTarget)){
+    dz.classList.remove('over');
+  }
+}
+
+function onDrop(e){
+  e.preventDefault();
+  e.stopPropagation();
+  const dz = document.getElementById('drop-zone');
+  if(dz){ dz.classList.remove('over'); dz.classList.remove('primed'); }
+
+  let doc = null;
+  // Primary: read structured JSON from dataTransfer
+  try {
+    const raw = e.dataTransfer.getData('application/json');
+    if(raw) doc = JSON.parse(raw);
+  } catch(_){}
+  // Fallback: plain text
+  if(!doc || !doc.title){
+    const title = e.dataTransfer.getData('text/plain');
+    if(title) doc = {id: null, title};
+  }
+  if(doc && doc.title){
+    addCtxDoc({id: doc.id ? Number(doc.id) : null, title: doc.title});
+  }
+}
+function addCtxDoc(doc){
+  if(contextDocs.find(d=>d.id===doc.id&&d.title===doc.title)) return;
+  contextDocs.push(doc); renderDZ();
+}
+function removeCtx(i){ contextDocs.splice(i,1); renderDZ(); }
+function renderDZ(){
+  const empty=document.getElementById('dz-empty');
+  const pills=document.getElementById('dz-pills');
+  const zone =document.getElementById('drop-zone');
+  if(!contextDocs.length){ empty.style.display='flex'; pills.style.display='none'; zone.classList.remove('active'); return; }
+  empty.style.display='none'; pills.style.display='flex'; zone.classList.add('active');
+  pills.innerHTML=contextDocs.map((d,i)=>`
+    <div class="dz-pill">
+      <span title="${esc(d.title)}">${esc(d.title.length>38?d.title.slice(0,38)+'...':d.title)}</span>
+      <button onclick="removeCtx(${i})">-</button>
+    </div>`).join('');
+}
+
+function clearChat(){
+  chatHistory = [];
+  contextDocs = [];
+  renderDZ();
+  const msgs = document.getElementById('chat-msgs');
+  msgs.innerHTML = `<div class="msg ai"><div class="ava">AI</div><div class="bub">Chat cleared. Ask me anything about regulations, or drag a document in for deep analysis.</div></div>`;
+}
+
+// "?"? Chat "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+function chatKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();} }
+function autoResize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,100)+'px'; }
+function useHint(btn){ document.getElementById('chat-input').value=btn.textContent; document.getElementById('chat-hints').style.display='none'; document.getElementById('chat-input').focus(); }
+
+function appendMsg(role,html,isHtml=false){
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');
+  div.className='msg '+(role==='user'?'u':'ai');
+  div.innerHTML=`<div class="ava">${role==='user'?'U':'AI'}</div><div class="bub">${isHtml?html:esc(html).replace(/\n/g,'<br>')}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  return div;
+}
+
+async function sendChat(){
+  if(sending) return;
+  const inp=document.getElementById('chat-input');
+  const text=inp.value.trim(); if(!text) return;
+  inp.value=''; inp.style.height='auto';
+  document.getElementById('chat-hints').style.display='none';
+  sending=true; document.getElementById('chat-send').disabled=true;
+
+  // Show user message with context pill refs
+  let displayHtml=esc(text);
+  if(contextDocs.length){
+    const refs=contextDocs.map(d=>`<span class="bub-ref">${esc(d.title.length>32?d.title.slice(0,32)+'...':d.title)}</span>`).join(' ');
+    displayHtml=refs+'<br>'+displayHtml;
+  }
+  appendMsg('user',displayHtml,true);
+  chatHistory.push({role:'user',content:text});
+
+  // Show appropriate loading state
+  const hasDocs = contextDocs.filter(d=>d.id).length > 0;
+  const typingEl = document.getElementById('typing');
+  const typingTxt = typingEl.querySelector('.typing-label');
+  if(hasDocs && typingTxt) typingTxt.textContent = 'Fetching PDF and analysing...';
+  else if(typingTxt) typingTxt.textContent = 'Thinking...';
+  typingEl.style.display='flex';
+  document.getElementById('chat-msgs').scrollTop=99999;
+
+  // Collect DB doc IDs
+  const docIds = contextDocs.filter(d=>d.id).map(d=>Number(d.id));
+
+  const payload = {
+    doc_id:  docIds.length===1 ? docIds[0] : null,
+    doc_ids: docIds,
+    messages: [...chatHistory.slice(-6,-1), {role:'user', content: text}]
+  };
+
+  const d = await api('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  typingEl.style.display='none';
+  if(typingTxt) typingTxt.textContent='Thinking...';
+
+  const reply = d?.reply || 'Ollama not responding. Run: ollama run gpt-oss:120b-cloud';
+  chatHistory.push({role:'assistant',content:reply});
+  appendMsg('ai',formatReply(reply),true);
+
+  sending=false; document.getElementById('chat-send').disabled=false;
+}
+
+function formatReply(text){
+  let t = text;
+
+  // "?"? Tables: line-by-line parser (handles no-trailing-newline) "?"?
+  const lines = t.split('\n');
+  const out = [];
+  let i = 0;
+  while(i < lines.length){
+    if(/^\s*\|.+\|\s*$/.test(lines[i])){
+      const block = [];
+      while(i < lines.length && /^\s*\|.+\|\s*$/.test(lines[i])){
+        block.push(lines[i].trim()); i++;
+      }
+      const hasSep = block.some(r => /^\|[\s:\-\| ]+\|$/.test(r));
+      if(hasSep && block.length >= 2){
+        let inHead = true, html = '<div style="overflow-x:auto;margin:10px 0"><table class="ai-table"><thead>';
+        block.forEach(row => {
+          if(/^\|[\s:\-\| ]+\|$/.test(row)){
+            if(inHead){ html += '</thead><tbody>'; inHead = false; } return;
+          }
+          const tag = inHead ? 'th' : 'td';
+          const cells = row.split('|').slice(1,-1).map(c => {
+            const safe = esc(c.trim()).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
+            return `<${tag}>${safe}</${tag}>`;
+          });
+          html += '<tr>' + cells.join('') + '</tr>';
+        });
+        html += inHead ? '</thead></table></div>' : '</tbody></table></div>';
+        out.push(html);
+      } else {
+        block.forEach(r => out.push(esc(r)));
+      }
+    } else {
+      out.push(lines[i]); i++;
+    }
+  }
+  t = out.join('\n');
+
+  // "?"? Headers "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+  t = t.replace(/^###\s+(.+)$/gm, '<h4 class="ai-h4">$1</h4>');
+  t = t.replace(/^##\s+(.+)$/gm,  '<h3 class="ai-h3">$1</h3>');
+  t = t.replace(/^#\s+(.+)$/gm,   '<h3 class="ai-h3">$1</h3>');
+
+  // "?"? Bold / italic / code "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+  t = t.split('\n').map(line => {
+    if(line.startsWith('<')) return line;
+    let l = esc(line);
+    l = l.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    l = l.replace(/\*(.+?)\*/g,     '<em>$1</em>');
+    l = l.replace(/`(.+?)`/g,       '<code class="ai-code">$1</code>');
+    return l;
+  }).join('\n');
+
+  // "?"? Bullets "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+  t = t.replace(/((?:^[\-\*] .+\n?)+)/gm, b => {
+    const items = b.trim().split('\n').map(l=>l.replace(/^[\-\*]\s+/,'').trim());
+    return '<ul class="ai-ul">' + items.map(it=>`<li>${it}</li>`).join('') + '</ul>';
+  });
+
+  // "?"? Numbered lists "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+  t = t.replace(/((?:^\d+[\.\)]\s+.+\n?)+)/gm, b => {
+    const items = b.trim().split('\n').map(l=>l.replace(/^\d+[\.\)]\s+/,'').trim());
+    return '<ol class="ai-ol">' + items.map(it=>`<li>${it}</li>`).join('') + '</ol>';
+  });
+
+  // "?"? Line breaks "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+  t = t.split('\n').map(line => {
+    if(!line.trim()) return '<br>';
+    if(line.startsWith('<')) return line;
+    return line + '<br>';
+  }).join('');
+  t = t.replace(/(<\/(?:div|ul|ol|h[1-4])>)(<br>)+/g, '$1');
+  t = t.replace(/(<br>){3,}/g, '<br><br>');
+
+  // "?"? URLs "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+  t = t.replace(/(https?:\/\/[^\s<>"'\]]+)/g,
+    u=>`<a href="${u}" target="_blank" rel="noopener" class="ai-link">${u}</a>`);
+
+  // "?"? Doc title linking "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+  allDocs.forEach(doc => {
+    for(const len of [60, 45, 30]){
+      const s = esc(doc.title.slice(0, len));
+      if(s.length < 20) break;
+      if(!t.includes(s)) continue;
+      const idx = t.indexOf(s);
+      if(idx > 0 && /[a-zA-Z0-9]/.test(t[idx-1])) continue;
+      t = t.slice(0,idx)
+        + `<a class="bub-ref" onclick="openDoc(${doc.id})" href="javascript:void(0)">${s}${len<doc.title.length?'...':''}</a>`
+        + t.slice(idx+s.length);
+      break;
+    }
+  });
+
+  return t;
+}
+
+// "?"? Modal "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+function markDocReadLocal(id){
+  let changed = false;
+  allDocs.forEach(d => { if(d.id===id && !d.is_read){ d.is_read=1; changed=true; } });
+  filteredDocs.forEach(d => { if(d.id===id && !d.is_read){ d.is_read=1; changed=true; } });
+  if(changed) renderDocs();
+}
+
+async function openDoc(id){
+  if(!id) return;
+  const doc=await api('/api/documents/'+id); if(!doc) return;
+  markDocReadLocal(id);
+  currentModal=doc;
+  document.getElementById('m-src').textContent=`${doc.source}  |  ${doc.category}  |  ${fmtDate(doc.pub_date)||'Date unknown'}`;
+  document.getElementById('m-title').textContent=doc.title;
+
+  // Details chips - show AI impact level if available
+  const impDisplay = doc.ai_impact_level || doc.impact_level;
+  document.getElementById('m-chips').innerHTML=[
+    ['Source',doc.source],['Category',doc.category],
+    ['Published',fmtDate(doc.pub_date)||'Unknown'],
+    ['Impact', impDisplay + (doc.ai_impact_level ? ' (AI)' : '')],
+    ['PDF',doc.pdf_path?'Saved':'Not downloaded']
+  ].map(([k,v])=>`<span class="ichip"><span style="color:var(--t3)">${k} </span><strong>${v}</strong></span>`).join('');
+
+  // Impact reason - prefer AI reason
+  const reason = doc.ai_impact_reason || doc.impact_reason;
+  const level  = doc.ai_impact_level  || doc.impact_level;
+  const rEl=document.getElementById('m-reason');
+  if(reason){
+    rEl.textContent = reason;
+    rEl.className='ireason '+(level||'Low');
+    rEl.style.display='inline-flex';
+  } else { rEl.style.display='none'; }
+
+  // Dept impact section
+  const deptSection = document.getElementById('m-dept-section');
+  const deptTagsEl  = document.getElementById('m-dept-tags');
+  const deptImpEl   = document.getElementById('m-dept-impacts');
+  let depts=[], deptImpact={};
+  try { depts      = JSON.parse(doc.dept_tags   || '[]'); } catch{}
+  try { deptImpact = JSON.parse(doc.dept_impact || '{}'); } catch{}
+
+  if(depts.length > 0){
+    deptSection.style.display = 'block';
+    // Dept tag chips
+    deptTagsEl.innerHTML = depts.map(d=>
+      `<span class="dept-chip ${deptCls(d)}" onclick="filterByDept('${d}');closeModal()" title="View all ${d} docs">${d}</span>`
+    ).join('');
+    // Per-dept impact cards
+    deptImpEl.innerHTML = depts
+      .filter(d => deptImpact[d])
+      .map(d => `
+        <div class="dept-impact-card">
+          <div class="dept-impact-name">
+            <span class="dept-chip ${deptCls(d)}" style="cursor:default">${d}</span>
+          </div>
+          <div class="dept-impact-text">${esc(deptImpact[d])}</div>
+        </div>`
+      ).join('');
+    if(!deptImpEl.innerHTML.trim()){
+      deptImpEl.innerHTML = '<div style="font-size:12px;color:var(--t3);font-style:italic">Detailed per-department analysis not yet available. Run analyse.py to generate.</div>';
+    }
+  } else {
+    deptSection.style.display = 'none';
+  }
+
+  const sb=document.getElementById('m-summary');
+  sb.innerHTML=doc.ai_summary ? esc(doc.ai_summary).replace(/\n/g,'<br>') : '<span class="sum-ph">Click "Generate Summary" to analyse with AI.</span>';
+  document.getElementById('m-src-link').href=doc.url||'#';
+  document.getElementById('docModal').classList.add('open');
+}
+function closeModal(){ document.getElementById('docModal').classList.remove('open'); currentModal=null; }
+
+// "?"? Doc Chat "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+let dcHistory = [], dcDoc = null, dcSending = false;
+
+function openDocChat(){
+  if(!currentModal) return;
+  dcDoc = currentModal;
+  dcHistory = [];
+  closeModal();
+  document.getElementById('dc-src').textContent = `${dcDoc.source}  |  ${dcDoc.category}  |  ${fmtDate(dcDoc.pub_date)||'Unknown date'}`;
+  document.getElementById('dc-title').textContent = dcDoc.title;
+  document.getElementById('dc-msgs').innerHTML = '';
+  dcAppend('ai',
+    `I'm reading <strong>${esc(dcDoc.title.slice(0,80))}</strong> for you.<br>` +
+    `Ask me anything about this specific document - I'll answer only from its PDF content.`
+  , true);
+  document.getElementById('docChatModal').classList.add('open');
+  document.getElementById('dc-input').focus();
+}
+
+function closeDocChat(){
+  document.getElementById('docChatModal').classList.remove('open');
+  dcDoc = null; dcHistory = [];
+}
+
+function dcKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendDocChat();} }
+
+function dcAppend(role, html, isHtml=false){
+  const msgs = document.getElementById('dc-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role==='user'?'u':'ai');
+  div.innerHTML = `<div class="ava">${role==='user'?'U':'AI'}</div><div class="bub">${isHtml?html:esc(html).replace(/\n/g,'<br>')}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendDocChat(){
+  if(dcSending || !dcDoc) return;
+  const inp = document.getElementById('dc-input');
+  const text = inp.value.trim(); if(!text) return;
+  inp.value=''; inp.style.height='auto';
+  dcSending=true; document.getElementById('dc-send').disabled=true;
+
+  dcAppend('user', esc(text), true);
+  dcHistory.push({role:'user', content:text});
+
+  const typingEl = document.getElementById('dc-typing');
+  typingEl.style.display='flex';
+  document.getElementById('dc-msgs').scrollTop=99999;
+
+  const payload = {
+    doc_id:  dcDoc.id,
+    doc_ids: [dcDoc.id],
+    messages: [...dcHistory.slice(-8,-1), {role:'user', content:text}]
+  };
+
+  const d = await api('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  typingEl.style.display='none';
+
+  const reply = d?.reply || 'Ollama not responding.';
+  dcHistory.push({role:'assistant', content:reply});
+  dcAppend('ai', formatReply(reply), true);
+
+  dcSending=false; document.getElementById('dc-send').disabled=false;
+  document.getElementById('dc-input').focus();
+}
+
+async function generateSummary(){
+  if(!currentModal) return;
+  const sb=document.getElementById('m-summary');
+  sb.innerHTML='<span class="sum-ph"><span class="spinner"></span> Generating...</span>';
+  const d=await api('/api/summarise/'+currentModal.id,{method:'POST'});
+  sb.innerHTML=d?.summary ? esc(d.summary).replace(/\n/g,'<br>') : '<span class="sum-ph">Failed. Is Ollama running?</span>';
+  if(d?.summary){ currentModal.ai_summary=d.summary; loadDocs(); }
+}
+
+function addToChat(){ if(currentModal){ addCtxDoc({id:currentModal.id,title:currentModal.title}); closeModal(); } }
+
+// "?"? Scrape "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+// "?"? Landing page "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+function hideLanding(source){
+  const lp = document.getElementById('landing-page');
+  lp.classList.add('hidden');
+  setTimeout(() => { lp.style.display='none'; }, 250);
+  if(source) sidebarFilter('source', source, null);
+  fDept = '';  // reset dept filter when picking a source
+}
+
+function updateLandingCounts(){
+  const bySource = {};
+  allDocs.forEach(d => bySource[d.source] = (bySource[d.source]||0)+1);
+  const el = (id,v) => { const e=document.getElementById(id); if(e) e.textContent=v+' docs'; };
+  el('lc-total', allDocs.length);
+  el('lc-irdai', bySource['IRDAI']||0);
+  el('lc-sebi',  bySource['SEBI']||0);
+  el('lc-dfs',   bySource['DFS']||0);
+
+  // Dept tiles - only show if we have AI-analysed docs
+  const deptCounts = {};
+  allDocs.forEach(d => {
+    try { JSON.parse(d.dept_tags||'[]').forEach(t => deptCounts[t]=(deptCounts[t]||0)+1); }
+    catch{}
+  });
+  const deptRow  = document.getElementById('landing-dept-row');
+  const deptGrid = document.getElementById('landing-dept-grid');
+  const deptColors = {
+    'Compliance':'#1d4ed8','Legal':'#6d28d9','Actuarial':'#c2410c',
+    'Finance':'#166534','HR':'#86198f','IT':'#0369a1','Operations':'#854d0e',
+    'Distribution':'#be123c','Risk Management':'#9a3412','Investment':'#14532d',
+    'Underwriting':'#713f12','Customer Service':'#075985','Marketing':'#9d174d',
+    'Audit':'#475569','Product Development':'#065f46'
+  };
+  if(Object.keys(deptCounts).length > 0 && deptRow && deptGrid){
+    deptRow.style.display = 'block';
+    // Sort by doc count descending
+    const sorted = Object.entries(deptCounts).sort((a,b)=>b[1]-a[1]);
+    deptGrid.innerHTML = sorted.map(([dept, count]) =>
+      `<div class="ldept-card" onclick="hideLanding();filterByDept('${dept}')">
+        <span class="ldept-dot" style="background:${deptColors[dept]||'#94a3b8'}"></span>
+        <span class="ldept-name">${dept}</span>
+        <span class="ldept-count">${count}</span>
+      </div>`
+    ).join('');
+  } else if(deptRow) {
+    deptRow.style.display = 'none';
+  }
+}
+
+async function triggerScrape(btn, full=false){
+  const b = btn || document.getElementById('sync-btn');
+  const orig = b.textContent || b.innerText;
+  b.disabled = true;
+
+  const panel   = document.getElementById('sb-sync-panel');
+  const logEl   = document.getElementById('sb-sync-log');
+  const title   = document.getElementById('sb-sync-title');
+  const fill    = document.getElementById('sb-sync-fill');
+  const summary = document.getElementById('sb-sync-summary');
+
+  panel.style.display = 'block';
+  logEl.innerHTML = '';
+  summary.style.display = 'none';
+  fill.style.width = '0%';
+  title.textContent = full ? 'Full Resync (2020+)' : 'Syncing...';
+
+  const sources = [
+    'IRDAI Circulars','IRDAI Notifications','IRDAI Guidelines','IRDAI Orders',
+    'IRDAI Notices','IRDAI Consolidated Regs','IRDAI Updated Regs',
+    'IRDAI Rules','IRDAI Acts','IRDAI AML/CFT','IRDAI Exposure Drafts',
+    'SEBI Circulars','SEBI Master Circulars','SEBI Regulations','SEBI Rules',
+    'SEBI Gazette','SEBI Acts','SEBI Guidelines','SEBI Advisory',
+    'DFS Acts & Rules','DFS Insurance Act','DFS Overview'
+  ];
+
+  function addLog(text, type='info'){
+    const d = document.createElement('div');
+    d.className = 'll ' + type;
+    d.textContent = text;
+    logEl.appendChild(d);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  addLog(full ? 'Full resync from 2020 onwards' : 'Checking last 60 days');
+
+  let srcIdx = 0;
+  const interval = setInterval(() => {
+    if(srcIdx < sources.length){
+      addLog(sources[srcIdx]);
+      fill.style.width = Math.round(((srcIdx+1)/sources.length)*85) + '%';
+      srcIdx++;
+    }
+  }, full ? 1600 : 700);
+
+  await api('/api/scrape', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({full})});
+
+  clearInterval(interval);
+  fill.style.width = '100%';
+  addLog('Refreshing library...', 'ok');
+  title.textContent = 'Almost done...';
+  b.textContent = orig; b.disabled = false;
+
+  setTimeout(async () => {
+    await Promise.all([loadDocs(), loadStats()]);
+    updateLandingCounts();
+    const newCount = document.getElementById('st-total').textContent;
+    title.textContent = 'Done';
+    summary.textContent = 'Added ' + newCount + ' docs in library';
+    summary.style.display = 'block';
+    document.getElementById('sync-status').textContent = 'Last sync: just now';
+    setTimeout(() => {
+      panel.style.transition = 'opacity .8s';
+      panel.style.opacity = '0';
+      setTimeout(() => { panel.style.display='none'; panel.style.opacity='1'; panel.style.transition=''; fill.style.width='0%'; }, 800);
+    }, 10000);
+  }, 2000);
+}
+
+// "?"? Export "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+function exportCSV(){
+  const rows=[['ID','Title','Source','Category','Date','Impact','Impact Reason']];
+  (filteredDocs.length?filteredDocs:allDocs).forEach(d=>rows.push([
+    d.id,`"${(d.title||'').replace(/"/g,'')}"`,d.source,d.category,d.pub_date,d.impact_level,`"${(d.impact_reason||'').replace(/"/g,'')}"`
+  ]));
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n'));
+  a.download='PolicyInsights_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+// "?"? Tab switching "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+let currentTab = 'library';
+let wnDocs = [], wnDept = '', wnIsAdmin = false, wnAccessDepts = [], wnDocsByDept = {};
+let wnFilter = 'all'; // all | pending | flagged | reviewed
+let reviewTarget = null;
+
+async function switchTab(tab){
+  currentTab = tab;
+  document.getElementById('tab-library').classList.toggle('active', tab==='library');
+  document.getElementById('tab-whatsnew').classList.toggle('active', tab==='whatsnew');
+  const grid = document.querySelector('.body-grid');
+  if(grid) grid.style.display = tab==='library' ? 'grid' : 'none';
+  document.getElementById('wn-panel').classList.toggle('active', tab==='whatsnew');
+  if(tab==='whatsnew'){ wnFilter='all'; await loadWhatsNew(); }
+}
+
+// "?"? What's New "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+async function loadWhatsNew(){
+  const me = currentUser || await api('/api/me');
+  if(!me) return;
+  currentUser = me;
+  wnIsAdmin = me.role === 'admin';
+  wnAccessDepts = (me.access_depts && me.access_depts.length) ? me.access_depts : (me.dept_name ? [me.dept_name] : []);
+  if(!wnDept || !wnAccessDepts.includes(wnDept)) wnDept = wnAccessDepts[0] || '';
+  // Update user pill
+  const pill = document.getElementById('topbar-username');
+  if(pill) pill.textContent = me.username + (me.dept_name ? '  |  ' + me.dept_name : '');
+
+  const body = document.getElementById('wn-body');
+  body.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+
+  if(wnIsAdmin){
+    document.getElementById('wn-filter-row').style.display = 'none';
+    const data = await api('/api/admin/reviews');
+    if(data) renderAdminReviews(data);
+  } else if(wnDept){
+    const data = await api('/api/whats-new?dept=' + encodeURIComponent(wnDept));
+    if(data){ wnDocs = data.docs||[]; renderDeptWhatsNew(data); }
+  } else {
+    document.getElementById('wn-filter-row').style.display = 'none';
+    body.innerHTML = '<div class="empty" style="padding:48px 0;text-align:center;color:var(--t3)">No department assigned.<br><span style="font-size:11px">Ask your Admin to assign your department account.</span></div>';
+  }
+}
+
+const DEPT_COLORS = {
+  'Compliance':'#1d4ed8','Legal':'#6d28d9','Actuarial':'#c2410c',
+  'Finance':'#166534','HR':'#86198f','IT':'#0369a1','Operations':'#854d0e',
+  'Distribution':'#be123c','Risk Management':'#9a3412','Investment':'#14532d',
+  'Underwriting':'#713f12','Customer Service':'#075985','Marketing':'#9d174d',
+  'Audit':'#475569','Product Development':'#065f46'
+};
+
+function setWnFilter(f){
+  wnFilter = f;
+  renderDeptWhatsNew({docs: wnDocs, dept: wnDept});
+}
+
+function renderDeptWhatsNew(data){
+  const docs = data.docs || [];
+  if(data.docs) wnDocs = docs; // only update cache on fresh load
+  const dept = data.dept || wnDept;
+  wnDept = dept;
+  const color = DEPT_COLORS[dept] || '#1a3a6b';
+
+  document.getElementById('wn-title').textContent = "What's New";
+  document.getElementById('wn-dept-badge-wrap').innerHTML =
+    `<span class="wn-dept-badge" style="background:${color}15;color:${color};border:1px solid ${color}35;padding:5px 13px;border-radius:99px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px">
+      <span style="width:7px;height:7px;border-radius:50%;background:${color};display:inline-block;flex-shrink:0"></span>
+      ${dept}
+    </span>`;
+
+  const allPending  = docs.filter(d => !d.status || d.status==='pending');
+  const allFlagged  = docs.filter(d => d.status==='flagged');
+  const allReviewed = docs.filter(d => d.status==='reviewed');
+
+  const deptLabel = (dept || 'selected').trim();
+  document.getElementById('wn-meta').textContent =
+    `${docs.length} polic${docs.length===1?'y':'ies'} affecting ${deptLabel} department`;
+
+  document.getElementById('wn-stats-row').innerHTML = `
+    <div class="wn-stat wn-stat-pending"><div class="wn-stat-n">${allPending.length}</div><div class="wn-stat-l">Pending</div></div>
+    <div class="wn-stat wn-stat-done"><div class="wn-stat-n">${allReviewed.length}</div><div class="wn-stat-l">Reviewed</div></div>
+    <div class="wn-stat wn-stat-flagged"><div class="wn-stat-n">${allFlagged.length}</div><div class="wn-stat-l">Flagged</div></div>
+    <div class="wn-stat"><div class="wn-stat-n">${docs.length}</div><div class="wn-stat-l">Total</div></div>`;
+
+  // Filter chips
+  const fr = document.getElementById('wn-filter-row');
+  fr.style.display = 'flex';
+  fr.innerHTML = [
+    {f:'all',    label:`All (${docs.length})`,          dot:'#94a3b8'},
+    {f:'pending',label:`Pending (${allPending.length})`,dot:'var(--red)'},
+    {f:'flagged',label:`Flagged (${allFlagged.length})`,dot:'#d97706'},
+    {f:'reviewed',label:`Reviewed (${allReviewed.length})`,dot:'var(--green)'},
+  ].map(({f,label,dot})=>
+    `<button class="wn-filter-chip ${wnFilter===f?'active-'+f:''}" onclick="setWnFilter('${f}')">
+      <span class="wn-filter-dot" style="background:${dot}"></span>${label}
+    </button>`
+  ).join('');
+
+  // Update tab badge
+  const badge = document.getElementById('wn-badge');
+  if(allPending.length){ badge.textContent=allPending.length; badge.style.display='inline-flex'; }
+  else badge.style.display='none';
+
+  if(!docs.length){
+    document.getElementById('wn-body').innerHTML =
+      `<div class="empty" style="padding:48px 0;text-align:center;color:var(--t3)">No documents tagged to ${esc(dept)} department yet.<br><span style="font-size:11px">Run analyse.py to generate department tags.</span></div>`;
+    return;
+  }
+
+  // Apply active filter
+  let visible = docs;
+  if(wnFilter==='pending')  visible = allPending;
+  else if(wnFilter==='flagged')  visible = allFlagged;
+  else if(wnFilter==='reviewed') visible = allReviewed;
+
+  if(!visible.length){
+    const labels = {pending:'pending review',flagged:'flagged',reviewed:'reviewed'};
+    document.getElementById('wn-body').innerHTML =
+      `<div class="empty" style="padding:48px 0;text-align:center;color:var(--t3)">No ${labels[wnFilter]||''} documents.<br><span style="font-size:11px;color:var(--t3)">Try a different filter.</span></div>`;
+    return;
+  }
+
+  // When showing all: group by status with section labels
+  let html = '';
+  if(wnFilter==='all'){
+    if(allPending.length){
+      html += `<div class="wn-section-lbl">Needs Review <span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:10px">(${allPending.length})</span></div>`;
+      html += allPending.map(d => renderWnDoc(d, dept, 'pending')).join('');
+    }
+    if(allFlagged.length){
+      html += `<div class="wn-section-lbl" style="margin-top:24px">Flagged for Attention</div>`;
+      html += allFlagged.map(d => renderWnDoc(d, dept, 'flagged')).join('');
+    }
+    if(allReviewed.length){
+      html += `<div class="wn-section-lbl" style="margin-top:24px">Reviewed</div>`;
+      html += allReviewed.map(d => renderWnDoc(d, dept, 'reviewed')).join('');
+    }
+  } else {
+    html = visible.map(d => renderWnDoc(d, dept, d.status||'pending')).join('');
+  }
+  document.getElementById('wn-body').innerHTML = html;
+}
+
+function renderWnDoc(doc, dept, status){
+  const impact = doc.ai_impact_level || doc.impact_level || 'Low';
+  const impColor = impact==='High'?'var(--red)':impact==='Medium'?'var(--amber)':'var(--t3)';
+  const impBg    = impact==='High'?'#fef2f2':impact==='Medium'?'#fffbeb':'var(--off)';
+  const date = fmtDate(doc.pub_date) || 'Date unknown';
+
+  let subfuncs = [];
+  try { const sf = JSON.parse(doc.dept_subfuncs||'{}'); subfuncs = sf[dept]||[]; } catch{}
+  const sfHtml = subfuncs.length
+    ? `<div class="wn-doc-subfuncs">${subfuncs.map(s=>`<span class="wn-subfunc-chip">- ${s}</span>`).join('')}</div>`
+    : '';
+
+  let deptImpact = '';
+  try { const di = JSON.parse(doc.dept_impact||'{}'); deptImpact = di[dept]||''; } catch{}
+
+  const reviewInfo = status==='reviewed'
+    ? `<div class="wn-review-info">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px;flex-shrink:0"><path d="M2 6l3 3 5-5"/></svg>
+        Reviewed by <strong>${esc(doc.reviewer||'-')}</strong>
+        ${doc.reviewed_at?'  |  '+new Date(doc.reviewed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''}
+        ${doc.remarks?`<span style="color:var(--t3)">  |  "${esc(doc.remarks.slice(0,60))}"</span>`:''}
+      </div>`
+    : status==='flagged'
+    ? `<div class="wn-review-info flagged">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" style="width:11px;height:11px;flex-shrink:0"><path d="M2 2h8l-2 4 2 4H2V2z"/></svg>
+        Flagged${doc.reviewer?' by <strong>'+esc(doc.reviewer)+'</strong>':''}
+        ${doc.remarks?`<span style="color:var(--t3)">  |  "${esc(doc.remarks.slice(0,60))}"</span>`:''}
+      </div>`
+    : '';
+
+  const actions = (status==='reviewed'||status==='flagged')
+    ? `${reviewInfo}
+       <button class="wn-btn wn-btn-undo" onclick="undoReview(${doc.id},'${esc(dept)}')">Mark Pending</button>`
+    : `<button class="wn-btn wn-btn-review" onclick="openReviewModal(${doc.id},\`${doc.title.replace(/`/g,"'").slice(0,80)}\`,'${esc(dept)}','reviewed')">Mark Reviewed</button>
+       <button class="wn-btn wn-btn-flag"   onclick="openReviewModal(${doc.id},\`${doc.title.replace(/`/g,"'").slice(0,80)}\`,'${esc(dept)}','flagged')">Flag</button>`;
+
+  return `<div class="wn-doc ${status}" id="wndoc-${doc.id}">
+    <div class="wn-doc-head">
+      <span class="chip ${chipCls(doc.source)}" style="flex-shrink:0;margin-top:2px">${doc.source}</span>
+      <div class="wn-doc-body">
+        <div class="wn-doc-title">${esc(doc.title)}</div>
+        <div class="wn-doc-meta">
+          <span>${doc.category}</span>
+          <span class="doc-sep"> | </span>
+          <span>${date}</span>
+          <span class="doc-sep"> | </span>
+          <span style="color:${impColor};font-weight:600;font-size:10.5px;background:${impBg};padding:1px 6px;border-radius:4px">${impact}</span>
+          <button onclick="openDoc(${doc.id})" style="margin-left:4px;background:none;border:none;cursor:pointer;font-size:10.5px;color:var(--blue);font-family:'Inter',sans-serif;padding:0;font-weight:500;text-decoration:underline;text-underline-offset:2px">View Doc -></button>
+        </div>
+        ${sfHtml}
+        ${deptImpact?`<div style="font-size:11.5px;color:var(--t2);margin-top:7px;line-height:1.55;background:var(--off);padding:8px 11px;border-radius:7px;border:1px solid var(--b)">${esc(deptImpact)}</div>`:''}
+      </div>
+    </div>
+    <div class="wn-doc-actions">${actions}</div>
+  </div>`;
+}
+
+// "?"? Review modal "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+let reviewDept = '';
+let reviewStatus = 'reviewed';
+
+function openReviewModal(docId, docTitle, dept, status){
+  reviewTarget = {doc_id: docId, doc_title: docTitle};
+  reviewDept = dept;
+  reviewStatus = status;
+  document.getElementById('rm-heading').textContent = status==='flagged' ? 'Flag for Attention' : 'Mark as Reviewed';
+  document.getElementById('rm-doc-title').textContent = docTitle;
+  document.getElementById('rm-reviewer').value = '';
+  document.getElementById('rm-remarks').value = '';
+  document.getElementById('rm-submit').textContent = status==='flagged' ? 'Flag Document' : 'Mark Reviewed';
+  document.getElementById('rm-submit').style.background = status==='flagged' ? '#d97706' : '';
+  document.getElementById('reviewModal').classList.add('open');
+  document.getElementById('rm-reviewer').focus();
+}
+
+function closeReviewModal(){
+  document.getElementById('reviewModal').classList.remove('open');
+  reviewTarget = null;
+}
+
+async function submitReview(){
+  if(!reviewTarget) return;
+  const reviewer = document.getElementById('rm-reviewer').value.trim();
+  const remarks  = document.getElementById('rm-remarks').value.trim();
+  if(!reviewer){ document.getElementById('rm-reviewer').style.borderColor='var(--red)'; return; }
+  document.getElementById('rm-reviewer').style.borderColor='';
+  const btn = document.getElementById('rm-submit');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  const r = await api('/api/review', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({doc_id: reviewTarget.doc_id, dept_name: reviewDept, status: reviewStatus, reviewer, remarks})
+  });
+  btn.disabled = false;
+  if(r && r.ok){ closeReviewModal(); await loadWhatsNew(); }
+  else { btn.textContent = 'Error - retry'; setTimeout(()=>{ btn.textContent = reviewStatus==='flagged'?'Flag':'Mark Reviewed'; }, 2000); }
+}
+
+async function undoReview(docId, dept){
+  await api('/api/review', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({doc_id: docId, dept_name: dept, status:'pending', reviewer:'', remarks:''})
+  });
+  await loadWhatsNew();
+}
+
+// "?"? Admin review dashboard "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+function renderAdminReviews(data){
+  document.getElementById('wn-title').textContent = "Review Dashboard";
+  document.getElementById('wn-dept-badge-wrap').innerHTML =
+    `<span class="wn-dept-badge" style="background:#1a3a6b18;color:#1a3a6b;border:1px solid #1a3a6b40">Admin View</span>`;
+
+  const stats = data.dept_stats || {};
+  const totalDocs = Object.values(stats).reduce((a,b)=>a+b.total,0);
+  const totalDone = Object.values(stats).reduce((a,b)=>a+b.reviewed,0);
+  const totalPend = Object.values(stats).reduce((a,b)=>a+b.pending,0);
+  const totalFlag = Object.values(stats).reduce((a,b)=>a+b.flagged,0);
+
+  document.getElementById('wn-meta').textContent = 'Compliance tracking across all departments';
+  document.getElementById('wn-stats-row').innerHTML = `
+    <div class="wn-stat wn-stat-pending"><div class="wn-stat-n">${totalPend}</div><div class="wn-stat-l">Pending</div></div>
+    <div class="wn-stat wn-stat-done"><div class="wn-stat-n">${totalDone}</div><div class="wn-stat-l">Reviewed</div></div>
+    <div class="wn-stat wn-stat-flagged"><div class="wn-stat-n">${totalFlag}</div><div class="wn-stat-l">Flagged</div></div>
+    <div class="wn-stat"><div class="wn-stat-n">${totalDocs}</div><div class="wn-stat-l">Total Docs</div></div>`;
+
+  const badge = document.getElementById('wn-badge');
+  if(totalPend>0){ badge.textContent=totalPend; badge.style.display='inline-flex'; }
+  else badge.style.display='none';
+
+  // Dept cards grid
+  let html = `<div class="wn-section-lbl">Department Progress</div><div class="admin-dept-grid">`;
+  const deptOrder = Object.entries(stats).sort((a,b)=>b[1].pending-a[1].pending);
+  for(const [dept, s] of deptOrder){
+    if(!s.total) continue;
+    const pct = s.total ? Math.round((s.reviewed/s.total)*100) : 0;
+    const color = DEPT_COLORS[dept] || '#94a3b8';
+    html += `<div class="adept-card" onclick="adminViewDept('${dept}')">
+      <div class="adept-name">
+        <span class="adept-dot" style="background:${color}"></span>${dept}
+      </div>
+      <div class="adept-progress"><div class="adept-bar" style="width:${pct}%"></div></div>
+      <div class="adept-nums">
+        <span class="adept-pend">${s.pending} pending</span>
+        <span class="adept-done">${s.reviewed} done</span>
+        ${s.flagged?`<span class="adept-flag">${s.flagged} flagged</span>`:''}
+      </div>
+    </div>`;
+  }
+  html += '</div>';
+
+  // Overdue docs
+  if(data.overdue && data.overdue.length){
+    html += `<div class="wn-section-lbl" style="margin-top:20px">Overdue - Pending &gt;7 days (${data.overdue.length})</div>`;
+    html += data.overdue.slice(0,20).map(d=>`
+      <div class="wn-doc pending">
+        <div class="wn-doc-head">
+          <span class="chip ${chipCls(d.source)}" style="flex-shrink:0">${d.source}</span>
+          <div class="wn-doc-body">
+            <div class="wn-doc-title">${esc(d.title)}</div>
+            <div class="wn-doc-meta"><span>${fmtDate(d.pub_date)||'-'}</span><span> | </span>
+              <span style="font-weight:600;color:var(--red)">${d.dept_name}</span>
+            </div>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  // Recent reviews
+  if(data.recent && data.recent.length){
+    html += `<div class="wn-section-lbl" style="margin-top:20px">Recently Reviewed</div>`;
+    html += data.recent.slice(0,15).map(r=>`
+      <div class="wn-doc reviewed">
+        <div class="wn-doc-head">
+          <span class="chip ${chipCls(r.source)}" style="flex-shrink:0">${r.source}</span>
+          <div class="wn-doc-body">
+            <div class="wn-doc-title">${esc(r.title)}</div>
+            <div class="wn-doc-meta">
+              <span style="font-weight:600;color:${DEPT_COLORS[r.dept_name]||'#94a3b8'}">${r.dept_name}</span>
+              <span> | </span><span>by ${esc(r.reviewer||'-')}</span>
+              <span> | </span><span>${r.reviewed_at?new Date(r.reviewed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''}</span>
+            </div>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  document.getElementById('wn-body').innerHTML = html;
+}
+
+async function adminViewDept(dept){
+  const data = await api('/api/whats-new?dept=' + encodeURIComponent(dept));
+  if(data) renderDeptWhatsNew(data);
+  // Add back button
+  const backBtn = document.createElement('button');
+  backBtn.className = 'wn-btn wn-btn-undo';
+  backBtn.style.cssText = 'margin-bottom:16px;display:block';
+  backBtn.textContent = 'Back to Dashboard';
+  backBtn.onclick = loadWhatsNew;
+  document.getElementById('wn-body').prepend(backBtn);
+}
+
+// "?"? Access-aware WN overrides + Admin user management "?"?"?"?"?
+function userAccessDepts(me){
+  return (me && me.access_depts && me.access_depts.length) ? me.access_depts : (me && me.dept_name ? [me.dept_name] : []);
+}
+
+const _renderDeptWhatsNewBase = renderDeptWhatsNew;
+renderDeptWhatsNew = function(data){
+  const docs = data?.docs || [];
+  const dept = data?.dept || wnDept || '';
+  if(dept) wnDept = dept;
+  wnDocs = docs;
+  if(dept) wnDocsByDept[dept] = docs;
+  _renderDeptWhatsNewBase({docs, dept});
+
+  if(!wnIsAdmin){
+    const row = document.getElementById('wn-dept-row');
+    if(row){
+      row.style.display = wnAccessDepts.length > 1 ? 'flex' : (wnAccessDepts.length ? 'flex' : 'none');
+      row.innerHTML = wnAccessDepts.map(d =>
+        `<button class="wn-dept-chip ${d===wnDept?'active':''}" onclick="setWnDept('${esc(d)}')">${esc(d)}</button>`
+      ).join('');
+    }
+    let pendingTotal = 0;
+    Object.values(wnDocsByDept).forEach(arr => {
+      pendingTotal += (arr||[]).filter(x => !x.status || x.status==='pending').length;
+    });
+    const badge = document.getElementById('wn-badge');
+    if(pendingTotal>0){ badge.textContent=pendingTotal; badge.style.display='inline-flex'; }
+    else badge.style.display='none';
+  }
+};
+
+setWnFilter = function(f){
+  wnFilter = f;
+  renderDeptWhatsNew({docs: wnDocsByDept[wnDept] || wnDocs || [], dept: wnDept});
+};
+
+setWnDept = async function(dept){
+  if(!dept || dept===wnDept) return;
+  wnDept = dept;
+  wnFilter = 'all';
+  if(!wnDocsByDept[dept]){
+    const data = await api('/api/whats-new?dept=' + encodeURIComponent(dept));
+    if(data) wnDocsByDept[dept] = data.docs || [];
+  }
+  renderDeptWhatsNew({docs: wnDocsByDept[dept] || [], dept});
+};
+
+loadWhatsNew = async function(){
+  const me = currentUser || await api('/api/me');
+  if(!me) return;
+  currentUser = me;
+  wnIsAdmin = me.role === 'admin';
+  wnAccessDepts = userAccessDepts(me);
+  if(!wnDept || !wnAccessDepts.includes(wnDept)) wnDept = wnAccessDepts[0] || '';
+  const pill = document.getElementById('topbar-username');
+  if(pill) pill.textContent = me.username + (me.dept_name ? '  ' + me.dept_name : me.role==='admin' ? '  Admin' : '');
+  const adminBtn = document.getElementById('admin-users-btn');
+  if(adminBtn) adminBtn.style.display = me.role==='admin' ? 'inline-flex' : 'none';
+
+  const body = document.getElementById('wn-body');
+  body.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+  const row = document.getElementById('wn-dept-row');
+  if(row) row.style.display = 'none';
+
+  if(wnIsAdmin){
+    document.getElementById('wn-filter-row').style.display = 'none';
+    const data = await api('/api/admin/reviews');
+    if(data) renderAdminReviews(data);
+    return;
+  }
+  if(!wnAccessDepts.length){
+    document.getElementById('wn-filter-row').style.display = 'none';
+    body.innerHTML = '<div class="empty" style="padding:48px 0;text-align:center;color:var(--t3)">No department assigned.<br><span style="font-size:11px">Ask your Admin to assign your department account.</span></div>';
+    return;
+  }
+  if(!wnDocsByDept[wnDept]){
+    const data = await api('/api/whats-new?dept=' + encodeURIComponent(wnDept));
+    if(data) wnDocsByDept[wnDept] = data.docs || [];
+  }
+  renderDeptWhatsNew({docs: wnDocsByDept[wnDept] || [], dept: wnDept});
+};
+
+function buildUserDeptControls(){
+  const dd = document.getElementById('u-primary-dept');
+  const box = document.getElementById('u-depts');
+  if(!dd || !box || dd.options.length) return;
+  dd.innerHTML = '<option value="">Select</option>' + ALL_DEPTS.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  box.innerHTML = ALL_DEPTS.map(d =>
+    `<label class="udept-item"><input type="checkbox" value="${esc(d)}"/> ${esc(d)}</label>`
+  ).join('');
+}
+
+function selectedAccessDepts(){
+  return Array.from(document.querySelectorAll('#u-depts input[type="checkbox"]:checked')).map(x => x.value);
+}
+
+function onUserRoleChange(){
+  const role = document.getElementById('u-role').value;
+  const disabled = role === 'admin';
+  document.getElementById('u-primary-dept').disabled = disabled;
+  document.querySelectorAll('#u-depts input[type="checkbox"]').forEach(x => { x.disabled = disabled; if(disabled) x.checked = false; });
+}
+
+function resetUserForm(){
+  editingUserId = null;
+  document.getElementById('uform-title').textContent = 'Create User';
+  document.getElementById('u-save-btn').textContent = 'Create User';
+  document.getElementById('u-username').value = '';
+  document.getElementById('u-password').value = '';
+  document.getElementById('u-role').value = 'user';
+  document.getElementById('u-primary-dept').value = '';
+  document.querySelectorAll('#u-depts input[type="checkbox"]').forEach(x => { x.checked = false; });
+  onUserRoleChange();
+}
+
+function renderUsersList(users){
+  const el = document.getElementById('users-list');
+  if(!users || !users.length){
+    el.innerHTML = '<div class="empty">No users found.</div>';
+    return;
+  }
+  el.innerHTML = users.map(u => {
+    const deptText = (u.access_depts||[]).length ? (u.access_depts||[]).join(', ') : (u.dept_name || 'All');
+    return `<div class="urow">
+      <div class="urow-main">
+        <div class="urow-name">${esc(u.username)} <span style="font-size:10px;color:var(--t3);font-weight:600;text-transform:uppercase">${esc(u.role)}</span></div>
+        <div class="urow-meta">Access: ${esc(deptText)}</div>
+        <div class="urow-meta">Last login: ${u.last_login ? new Date(u.last_login).toLocaleString('en-IN') : 'Never'}</div>
+      </div>
+      <div class="urow-actions">
+        <button class="ubtn" onclick="editUser(${u.id})">Edit</button>
+        <button class="ubtn del" onclick="deleteUser(${u.id})">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function loadUsersAdmin(){
+  const res = await api('/api/users');
+  usersCache = res?.users || [];
+  renderUsersList(usersCache);
+}
+
+function openUsersModal(){
+  buildUserDeptControls();
+  resetUserForm();
+  loadUsersAdmin();
+  document.getElementById('usersModal').classList.add('open');
+}
+
+function closeUsersModal(){
+  document.getElementById('usersModal').classList.remove('open');
+}
+
+function editUser(id){
+  buildUserDeptControls();
+  const u = usersCache.find(x => x.id===id);
+  if(!u) return;
+  editingUserId = id;
+  document.getElementById('uform-title').textContent = 'Edit User';
+  document.getElementById('u-save-btn').textContent = 'Save Changes';
+  document.getElementById('u-username').value = u.username || '';
+  document.getElementById('u-password').value = '';
+  document.getElementById('u-role').value = u.role || 'user';
+  document.getElementById('u-primary-dept').value = u.dept_name || '';
+  const set = new Set(u.access_depts || []);
+  document.querySelectorAll('#u-depts input[type="checkbox"]').forEach(x => { x.checked = set.has(x.value); });
+  onUserRoleChange();
+}
+
+async function deleteUser(id){
+  const u = usersCache.find(x => x.id===id);
+  if(!u) return;
+  if(!confirm(`Delete user ${u.username}?`)) return;
+  const res = await api('/api/users/' + id + '/delete', {method:'POST'});
+  if(res?.ok){ await loadUsersAdmin(); }
+  else alert(res?.error || 'Delete failed');
+}
+
+async function saveUserAccess(){
+  const username = document.getElementById('u-username').value.trim();
+  const password = document.getElementById('u-password').value;
+  const role = document.getElementById('u-role').value;
+  const dept_name = document.getElementById('u-primary-dept').value;
+  const access_depts = role==='admin' ? [] : selectedAccessDepts();
+  if(!username){ alert('Username is required'); return; }
+  if(!editingUserId && !password){ alert('Password is required for new users'); return; }
+  if(role!=='admin' && !access_depts.length){ alert('Select at least one department'); return; }
+
+  const payload = {username, role, dept_name, access_depts};
+  if(password) payload.password = password;
+  const url = editingUserId ? '/api/users/' + editingUserId + '/update' : '/api/users/add';
+  const res = await api(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+  if(res?.ok){
+    resetUserForm();
+    await loadUsersAdmin();
+    currentUser = null;
+    await loadWhatsNew();
+  } else {
+    alert(res?.error || 'Save failed');
+  }
+}
+
+// Close review modal on overlay click
+document.addEventListener('click', e => {
+  if(e.target.id === 'reviewModal') closeReviewModal();
+  if(e.target.id === 'usersModal') closeUsersModal();
+});
+// Enter submits review form
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape' && document.getElementById('reviewModal').classList.contains('open'))
+    closeReviewModal();
+  if(e.key==='Escape' && document.getElementById('usersModal').classList.contains('open'))
+    closeUsersModal();
+});
+
+// "?"? Init "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+// "?"? Theme "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+function toggleTheme(){
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const next = isDark ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next === 'dark' ? 'dark' : '');
+  const lbl = document.getElementById('theme-lbl');
+  if(lbl) lbl.textContent = next === 'dark' ? 'Dark Mode' : 'Light Mode';
+  localStorage.setItem('policywatch-theme', next);
+}
+(()=>{
+  const saved = localStorage.getItem('policywatch-theme');
+  if(saved === 'dark'){
+    document.documentElement.setAttribute('data-theme','dark');
+    document.addEventListener('DOMContentLoaded',()=>{
+      const lbl = document.getElementById('theme-lbl');
+      if(lbl) lbl.textContent = 'Dark Mode';
+    });
+  }
+})();
+
+// "?"? Panel Resize "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?
+(function(){
+  const handle = document.getElementById('resize-handle');
+  const grid   = document.querySelector('.body-grid');
+  let dragging = false, startX = 0, startChatW = 0;
+
+  const MIN_CHAT = 280, MAX_CHAT_RATIO = 0.65;
+
+  handle.addEventListener('mousedown', e => {
+    dragging = true;
+    startX = e.clientX;
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ');
+    // cols = ["Xpx", "5px", "Ypx"] after handle added
+    startChatW = parseFloat(cols[cols.length - 1]);
+    handle.classList.add('dragging');
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', e => {
+    if(!dragging) return;
+    const dx = startX - e.clientX; // dragging left = chat grows
+    const totalW = grid.getBoundingClientRect().width;
+    const maxChat = Math.floor(totalW * MAX_CHAT_RATIO);
+    let newChat = Math.min(maxChat, Math.max(MIN_CHAT, startChatW + dx));
+    grid.style.gridTemplateColumns = `1fr 5px ${newChat}px`;
+  });
+
+  document.addEventListener('mouseup', () => {
+    if(!dragging) return;
+    dragging = false;
+    handle.classList.remove('dragging');
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  });
+})();
+
+(async function init(){
+  // Date in sidebar
+  const now = new Date();
+  const dEl = document.getElementById('sb-date');
+  if(dEl) dEl.textContent = now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
+  await Promise.all([loadStats(), loadDocs()]);
+  const me = await api('/api/me');
+  if(!me) return;
+  currentUser = me;
+  wnAccessDepts = userAccessDepts(me);
+
+  const pill = document.getElementById('topbar-username');
+  if(pill) pill.textContent = me.username + (me.dept_name ? '  ' + me.dept_name : me.role==='admin' ? '  Admin' : '');
+  const adminBtn = document.getElementById('admin-users-btn');
+  if(adminBtn) adminBtn.style.display = me.role==='admin' ? 'inline-flex' : 'none';
+
+  if(wnAccessDepts.length || me.role==='admin'){
+    document.getElementById('tab-whatsnew').style.display = 'flex';
+    if(wnAccessDepts.length){
+      const docsByDept = await Promise.all(wnAccessDepts.map(async d => {
+        const wn = await api('/api/whats-new?dept='+encodeURIComponent(d));
+        wnDocsByDept[d] = wn?.docs || [];
+        return wnDocsByDept[d];
+      }));
+      const pending = docsByDept.reduce((sum, arr) => sum + arr.filter(d=>!d.status||d.status==='pending').length, 0);
+      const badge = document.getElementById('wn-badge');
+      if(pending>0){ badge.textContent=pending; badge.style.display='inline-flex'; }
+      else badge.style.display='none';
+    } else if(me.role==='admin'){
+      const rev = await api('/api/admin/reviews');
+      if(rev){
+        const p = Object.values(rev.dept_stats||{}).reduce((a,b)=>a+b.pending,0);
+        const badge = document.getElementById('wn-badge');
+        if(p>0){ badge.textContent=p; badge.style.display='inline-flex'; }
+        else badge.style.display='none';
+      }
+    }
+  } else {
+    document.getElementById('tab-whatsnew').style.display = 'none';
+  }
+})();
+setInterval(loadStats,60000);
+</script>
+</body>
+</html>
+
