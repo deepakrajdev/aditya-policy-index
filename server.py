@@ -1365,7 +1365,7 @@ LOGIN_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Policy Insights — Sign In</title>
+<title>Policy Insights - Sign In</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -1386,7 +1386,7 @@ input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(3
 .btn:hover{background:#152e56}
 .btn:active{transform:scale(.99)}
 .error{background:#fef2f2;border:1px solid #fecaca;color:var(--red);border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:18px;display:flex;align-items:center;gap:8px}
-.error::before{content:'⚠';font-size:14px}
+.error::before{content:'!';font-size:14px;font-weight:700}
 .footer{text-align:center;margin-top:20px;font-size:11.5px;color:var(--t3)}
 .logo-badge{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;background:var(--acl);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);font-family:'Inter',sans-serif;letter-spacing:.4px}
 </style>
@@ -1401,7 +1401,7 @@ input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(3
   </div>
   <hr class="divider"/>
   {error_block}
-  <form method="POST" action="/login" autocomplete="on">
+  <form method="POST" action="{base_path}/login" autocomplete="on">
     <div class="field">
       <label for="username">Username</label>
       <input type="text" id="username" name="username" placeholder="Enter username" autofocus autocomplete="username" required/>
@@ -1410,19 +1410,40 @@ input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(3
       <label for="password">Password</label>
       <input type="password" id="password" name="password" placeholder="Enter password" autocomplete="current-password" required/>
     </div>
-    <button type="submit" class="btn">Sign In →</button>
+    <button type="submit" class="btn">Sign In -></button>
   </form>
 </div>
-<div class="footer">Internal use only · Policy Insights · {year}</div>
+<div class="footer">Internal use only | Policy Insights | {year}</div>
 </body>
 </html>"""
 
 
 # ── HTTP Handler ────────────────────────────────────────────────────
-RE_DOC       = re.compile(r"^/api/documents/(\d+)$")
-RE_DOC_TEXT  = re.compile(r"^/api/documents/(\d+)/text$")
-RE_SUMMARISE = re.compile(r"^/api/summarise/(\d+)$")
-RE_ALERT_RD  = re.compile(r"^/api/alerts/(\d+)/read$")
+BASE_PATH = "/policyinsights"
+RE_DOC        = re.compile(r"^/api/documents/(\d+)$")
+RE_DOC_TEXT   = re.compile(r"^/api/documents/(\d+)/text$")
+RE_SUMMARISE  = re.compile(r"^/api/summarise/(\d+)$")
+RE_ALERT_RD   = re.compile(r"^/api/alerts/(\d+)/read$")
+
+
+def _app_url(path="/"):
+    path = path or "/"
+    if not path.startswith("/"):
+        path = "/" + path
+    if path == "/":
+        return BASE_PATH + "/"
+    return BASE_PATH + path
+
+
+def _normalize_request_path(raw_path):
+    parsed = urllib.parse.urlparse(raw_path)
+    req_path = parsed.path.rstrip("/") or "/"
+    if req_path == BASE_PATH:
+        return parsed, True, "/"
+    if req_path.startswith(BASE_PATH + "/"):
+        return parsed, True, req_path[len(BASE_PATH):] or "/"
+    return parsed, False, req_path
+
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
@@ -1445,7 +1466,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send_login(self, error=False):
         error_block = '<div class="error">Incorrect username or password. Please try again.</div>' if error else ''
-        html = LOGIN_HTML.replace("{error_block}", error_block).replace("{year}", str(datetime.datetime.now().year))
+        html = (LOGIN_HTML
+            .replace("{error_block}", error_block)
+            .replace("{year}", str(datetime.datetime.now().year))
+            .replace("{base_path}", BASE_PATH))
         body = html.encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -1469,9 +1493,17 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200); self._cors(); self.end_headers()
 
     def do_GET(self):
-        p=urllib.parse.urlparse(self.path); path=p.path.rstrip("/") or "/"; qs=dict(urllib.parse.parse_qsl(p.query))
+        p, under_base, path = _normalize_request_path(self.path)
+        qs = dict(urllib.parse.parse_qsl(p.query))
 
-        # Public routes — no auth needed
+        if p.path == BASE_PATH:
+            return self._redirect(_app_url("/"))
+        if path == "/" and not under_base:
+            return self._redirect(_app_url("/"))
+        if not under_base and path in {"/login", "/logout", "/logo.png", "/ilogo.png", "/slogo.png", "/dlogo.png"}:
+            return self._redirect(_app_url(path))
+
+        # Public routes - no auth needed
         if path == "/login":
             return self._send_login()
         if path == "/logo.png":
@@ -1485,16 +1517,16 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/logout":
             # Clear cookie and redirect to login
             self.send_response(302)
-            self.send_header("Location", "/login")
-            self.send_header("Set-Cookie", "policywatch_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax")
+            self.send_header("Location", _app_url("/login"))
+            self.send_header("Set-Cookie", f"policywatch_session=; Path={BASE_PATH}; Max-Age=0; HttpOnly; SameSite=Lax")
             self.end_headers()
             return
 
         # All other routes require auth
         if not self._is_authed():
             if path.startswith("/api/"):
-                return self.send_json({"error": "Unauthorized", "redirect": "/login"}, 401)
-            return self._redirect("/login")
+                return self.send_json({"error": "Unauthorized", "redirect": _app_url("/login")}, 401)
+            return self._redirect(_app_url("/login"))
 
         s = _get_session(self.headers.get("Cookie",""))
         is_admin = s.get("role") == ADMIN_ROLE
@@ -1568,10 +1600,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json({"error":"Not found"},404)
 
     def do_POST(self):
-        path = self.path.rstrip("/")
+        _parsed, _under_base, path = _normalize_request_path(self.path)
         length = int(self.headers.get("Content-Length", 0))
 
-        # Login handler — public
+
+        # Login handler - public
         if path == "/login":
             raw = self.rfile.read(length).decode("utf-8") if length else ""
             params = dict(urllib.parse.parse_qsl(raw))
@@ -1583,12 +1616,12 @@ class Handler(BaseHTTPRequestHandler):
                 _update_last_login(user["username"])
                 log.info("[auth] Login: %s (role=%s) from %s", user["username"], user["role"], self.address_string())
                 self.send_response(302)
-                self.send_header("Location", "/")
+                self.send_header("Location", _app_url("/"))
                 self.send_header("Set-Cookie",
-                    f"policywatch_session={token}; Path=/; Max-Age={SESSION_TTL}; HttpOnly; SameSite=Lax")
+                    f"policywatch_session={token}; Path={BASE_PATH}; Max-Age={SESSION_TTL}; HttpOnly; SameSite=Lax")
                 self.end_headers()
             else:
-                log.warning("[auth] Failed login from %s — user: %r", self.address_string(), username)
+                log.warning("[auth] Failed login from %s - user: %r", self.address_string(), username)
                 self._send_login(error=True)
             return
 
@@ -1603,7 +1636,7 @@ class Handler(BaseHTTPRequestHandler):
 
         body = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
 
-        # ── User management (admin only) ──────────────────────────
+        # User management (admin only)
         if path == "/api/users" and is_admin:
             return self.send_json(api_users_list())
         if path == "/api/users/add" and is_admin:
@@ -1667,8 +1700,8 @@ if __name__ == "__main__":
 
     httpd=HTTPServer(("0.0.0.0",PORT),Handler)
     log.info("="*52)
-    log.info("  Policy Insights  →  http://localhost:%d",PORT)
-    log.info("  Network access   →  http://%s:%d", local_ip, PORT)
+    log.info("  Policy Insights  ->  http://localhost:%d%s/", PORT, BASE_PATH)
+    log.info("  Network access   ->  http://%s:%d%s/", local_ip, PORT, BASE_PATH)
     log.info("  Login: Admin / Hsbc@123")
     log.info("  Model : %s",OLLAMA_MODEL)
     log.info("  DB    : %s",DB_PATH)
